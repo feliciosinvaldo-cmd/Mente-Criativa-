@@ -1,0 +1,2745 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GD Finanças</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f4ff;
+  --bg2: #ffffff;
+  --surface: #ffffff;
+  --surface2: #f1f5ff;
+  --surface3: #e8eeff;
+  --border: #d1daf5;
+  --border2: #b8c8f0;
+  --accent: #2563eb;
+  --accent2: #1d4ed8;
+  --accent-light: #dbeafe;
+  --accent-dim: #eff6ff;
+  --green: #059669;
+  --green-light: #d1fae5;
+  --green-dim: #ecfdf5;
+  --red: #dc2626;
+  --red-light: #fee2e2;
+  --red-dim: #fef2f2;
+  --orange: #ea580c;
+  --orange-light: #fed7aa;
+  --gold: #d97706;
+  --gold-light: #fef3c7;
+  --purple: #7c3aed;
+  --purple-light: #ede9fe;
+  --text: #0f172a;
+  --text2: #334155;
+  --muted: #64748b;
+  --muted2: #94a3b8;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --radius-xs: 8px;
+  --shadow: 0 4px 20px rgba(37,99,235,.10);
+  --shadow-sm: 0 2px 8px rgba(37,99,235,.07);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;font-size:14px;}
+button,input,select,textarea{font-family:'Plus Jakarta Sans',sans-serif;}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;min-height:100vh;max-width:480px;margin:0 auto;background:var(--bg);position:relative;}
+.screen.active{display:flex;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.screen.active{animation:fadeUp .2s ease;}
+
+/* WATERMARK */
+.watermark{position:fixed;bottom:100px;right:12px;font-size:.58rem;font-weight:800;color:rgba(37,99,235,.18);letter-spacing:.06em;writing-mode:vertical-rl;text-orientation:mixed;pointer-events:none;z-index:50;text-transform:uppercase;}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.1rem;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;position:sticky;top:0;z-index:40;box-shadow:var(--shadow-sm);}
+.topbar-left{display:flex;align-items:center;gap:.6rem;}
+.topbar-back{background:var(--accent-dim);border:none;color:var(--accent);width:34px;height:34px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:800;}
+.topbar-title{font-size:1rem;font-weight:800;color:var(--text);}
+.topbar-sub{font-size:.68rem;color:var(--muted);margin-top:1px;}
+.topbar-btn{background:var(--accent);border:none;color:#fff;height:34px;padding:0 .9rem;border-radius:10px;cursor:pointer;font-weight:700;font-size:.78rem;display:flex;align-items:center;gap:.3rem;}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--bg2);border-top:1.5px solid var(--border);display:flex;align-items:center;padding:.4rem 0 .7rem;z-index:100;box-shadow:0 -4px 20px rgba(37,99,235,.08);}
+.bnav-item{display:flex;flex-direction:column;align-items:center;gap:.15rem;cursor:pointer;flex:1;padding:.35rem .2rem;color:var(--muted2);transition:color .2s;}
+.bnav-item.active{color:var(--accent);}
+.bnav-icon{font-size:1.1rem;line-height:1;}
+.bnav-label{font-size:.58rem;font-weight:700;letter-spacing:.02em;}
+.bnav-add{background:linear-gradient(135deg,var(--accent),var(--accent2));width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff;cursor:pointer;margin-top:-16px;box-shadow:0 6px 20px rgba(37,99,235,.4);border:3px solid var(--bg);flex-shrink:0;}
+
+/* PAGE */
+.page{flex:1;overflow-y:auto;padding:1rem;padding-bottom:90px;-webkit-overflow-scrolling:touch;}
+
+/* INPUTS */
+.form-group{margin-bottom:.85rem;}
+.form-label{display:block;font-size:.7rem;font-weight:700;color:var(--muted);margin-bottom:.32rem;text-transform:uppercase;letter-spacing:.05em;}
+.form-input{width:100%;background:var(--surface2);border:1.5px solid var(--border);color:var(--text);border-radius:var(--radius-sm);padding:.72rem .95rem;font-size:.9rem;outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--accent);background:#fff;}
+select.form-input option{background:#fff;}
+textarea.form-input{resize:none;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+.form-section{font-size:.68rem;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin:.5rem 0 .45rem;padding-left:.2rem;}
+
+/* BUTTONS */
+.btn{border:none;border-radius:var(--radius-sm);padding:.78rem 1.2rem;font-weight:700;font-size:.88rem;cursor:pointer;width:100%;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.5rem;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 14px rgba(37,99,235,.3);}
+.btn-primary:active{transform:scale(.98);}
+.btn-secondary{background:var(--surface2);border:1.5px solid var(--border);color:var(--text2);}
+.btn-green{background:linear-gradient(135deg,var(--green),#047857);color:#fff;box-shadow:0 4px 14px rgba(5,150,105,.25);}
+.btn-red{background:linear-gradient(135deg,var(--red),#b91c1c);color:#fff;}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;}
+.btn-sm{padding:.5rem .85rem;font-size:.75rem;width:auto;}
+.btn-icon{background:var(--surface2);border:1.5px solid var(--border);color:var(--muted);border-radius:var(--radius-xs);padding:.45rem .65rem;cursor:pointer;font-size:.85rem;transition:all .2s;}
+.btn-icon:hover{border-color:var(--accent);color:var(--accent);}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem;box-shadow:var(--shadow-sm);}
+.card+.card{margin-top:.7rem;}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1rem;}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.9rem .85rem;box-shadow:var(--shadow-sm);}
+.kpi-ico{font-size:1.15rem;margin-bottom:.3rem;}
+.kpi-lbl{font-size:.65rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+.kpi-val{font-size:1.05rem;font-weight:900;margin-top:.12rem;}
+.c-blue{color:var(--accent);}
+.c-green{color:var(--green);}
+.c-gold{color:var(--gold);}
+.c-red{color:var(--red);}
+.c-purple{color:var(--purple);}
+
+/* PERIOD TABS */
+.period-tabs{display:flex;background:var(--surface2);border-radius:var(--radius-sm);padding:.25rem;margin-bottom:1rem;border:1px solid var(--border);}
+.period-tab{flex:1;padding:.5rem .3rem;text-align:center;font-size:.73rem;font-weight:700;color:var(--muted);cursor:pointer;border-radius:10px;transition:all .2s;}
+.period-tab.active{background:#fff;color:var(--accent);box-shadow:var(--shadow-sm);}
+
+/* SEC HEADER */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin:.85rem 0 .55rem;}
+.sec-title{font-size:.86rem;font-weight:800;color:var(--text);}
+.sec-link{font-size:.73rem;color:var(--accent);font-weight:700;cursor:pointer;}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:.22rem .6rem;border-radius:99px;font-size:.67rem;font-weight:700;white-space:nowrap;}
+.b-green{background:var(--green-light);color:var(--green);}
+.b-blue{background:var(--accent-light);color:var(--accent2);}
+.b-gold{background:var(--gold-light);color:var(--gold);}
+.b-red{background:var(--red-light);color:var(--red);}
+.b-orange{background:var(--orange-light);color:var(--orange);}
+.b-purple{background:var(--purple-light);color:var(--purple);}
+.b-muted{background:var(--surface2);color:var(--muted);}
+
+/* BLINK RED */
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+.blink-red{animation:blink 1.2s infinite;background:var(--red-light) !important;color:var(--red) !important;border-color:var(--red) !important;}
+.pulse-red{animation:blink 1s infinite;}
+
+/* PROGRESS */
+.prog-bar{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:99px;transition:width .6s;}
+.prog-labels{display:flex;justify-content:space-between;font-size:.67rem;color:var(--muted);margin-top:.3rem;}
+
+/* ITEM ROW */
+.item-row{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.8rem .95rem;margin-bottom:.55rem;display:flex;align-items:center;gap:.75rem;cursor:pointer;transition:border-color .2s,box-shadow .2s;box-shadow:var(--shadow-sm);}
+.item-row:active{border-color:var(--accent);}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--accent-dim);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;border:2px solid var(--border);}
+.item-info{flex:1;min-width:0;}
+.item-name{font-size:.88rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.item-sub{font-size:.7rem;color:var(--muted);margin-top:.12rem;}
+.item-right{text-align:right;flex-shrink:0;}
+.item-val{font-size:.9rem;font-weight:800;}
+
+/* LOAN CARD */
+.loan-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:1.1rem;margin-bottom:.85rem;cursor:pointer;transition:box-shadow .2s;box-shadow:var(--shadow-sm);}
+.loan-card:active{box-shadow:0 8px 24px rgba(37,99,235,.15);}
+.loan-meta{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin:.7rem 0;}
+.loan-meta-item{background:var(--surface2);border-radius:var(--radius-xs);padding:.48rem .65rem;}
+.loan-meta-lbl{font-size:.63rem;color:var(--muted);}
+.loan-meta-val{font-size:.8rem;font-weight:700;margin-top:.08rem;}
+
+/* STEPS */
+.steps{display:flex;align-items:center;justify-content:center;gap:.35rem;padding:.65rem 1rem;background:var(--bg2);border-bottom:1px solid var(--border);}
+.step-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);color:var(--muted);font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center;transition:all .25s;}
+.step-dot.done{background:var(--accent);border-color:var(--accent);color:#fff;}
+.step-dot.active{border-color:var(--accent);color:var(--accent);}
+.step-lbl{font-size:.65rem;font-weight:700;color:var(--muted);}
+.step-lbl.active{color:var(--accent);}
+.step-line{height:2px;width:18px;background:var(--border);border-radius:99px;}
+.step-line.done{background:var(--accent);}
+.step-panel{display:none;}
+.step-panel.active{display:block;}
+
+/* HERO */
+.hero-card{background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%);border-radius:var(--radius);padding:1.3rem;margin-bottom:1rem;color:#fff;position:relative;overflow:hidden;box-shadow:0 8px 28px rgba(37,99,235,.3);}
+.hero-card::after{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(255,255,255,.08);border-radius:50%;}
+.hero-card::before{content:'';position:absolute;bottom:-20px;left:-20px;width:80px;height:80px;background:rgba(255,255,255,.06);border-radius:50%;}
+
+/* SUMM ROW */
+.summ-row{display:flex;justify-content:space-between;align-items:center;padding:.48rem 0;border-bottom:1px solid var(--border);}
+.summ-row:last-child{border-bottom:none;}
+.summ-lbl{font-size:.76rem;color:var(--muted);}
+.summ-val{font-size:.8rem;font-weight:700;}
+
+/* TABS */
+.tabs{display:flex;gap:.4rem;margin-bottom:.85rem;overflow-x:auto;padding-bottom:.15rem;}
+.tab{padding:.38rem .85rem;border-radius:99px;font-size:.73rem;font-weight:700;cursor:pointer;border:1.5px solid var(--border);color:var(--muted);white-space:nowrap;transition:all .2s;background:var(--surface);}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* UPLOAD */
+.upload-area{border:2px dashed var(--border2);border-radius:var(--radius-sm);padding:1.2rem;text-align:center;cursor:pointer;background:var(--surface2);}
+.upload-area:active{border-color:var(--accent);}
+
+/* TOAST */
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(10px);background:#fff;border:1.5px solid var(--accent);border-radius:var(--radius-sm);padding:.65rem 1.2rem;font-size:.8rem;font-weight:700;color:var(--accent);z-index:999;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;max-width:320px;text-align:center;box-shadow:var(--shadow);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.err{border-color:var(--red);color:var(--red);}
+.toast.ok{border-color:var(--green);color:var(--green);}
+
+/* MODAL */
+.modal-over{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:300;align-items:flex-end;justify-content:center;}
+.modal-over.open{display:flex;}
+.modal-sheet{background:#fff;border-radius:22px 22px 0 0;padding:1.5rem;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:99px;margin:0 auto 1.1rem;}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:.85rem;}
+.search-wrap input{padding-left:2.2rem;}
+.search-ico{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);font-size:.9rem;pointer-events:none;}
+
+/* EMPTY */
+.empty{text-align:center;padding:3rem 1rem;color:var(--muted);}
+.empty-ico{font-size:2.5rem;margin-bottom:.7rem;}
+.empty-txt{font-size:.83rem;}
+
+/* HOJE COBRAR */
+.cobrar-card{background:var(--red-dim);border:2px solid var(--red);border-radius:var(--radius);padding:1rem;margin-bottom:.75rem;}
+.cobrar-header{display:flex;align-items:center;gap:.5rem;margin-bottom:.7rem;}
+.cobrar-title{font-size:.82rem;font-weight:800;color:var(--red);}
+.cobrar-item{background:#fff;border-radius:var(--radius-sm);padding:.8rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.7rem;border:1px solid var(--red-light);}
+.cobrar-item:last-child{margin-bottom:0;}
+
+/* INFO BOX */
+.info-box{background:var(--accent-dim);border-left:3px solid var(--accent);border-radius:0 var(--radius-xs) var(--radius-xs) 0;padding:.65rem .85rem;font-size:.78rem;color:var(--text2);line-height:1.6;margin-bottom:.8rem;}
+
+/* WPP BTN */
+.wpp-btn{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;display:flex;align-items:center;justify-content:center;gap:.6rem;padding:.8rem;border-radius:var(--radius-sm);font-weight:700;font-size:.88rem;cursor:pointer;border:none;width:100%;box-shadow:0 4px 14px rgba(34,197,94,.3);}
+
+/* INDICACAO */
+.indic-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:.7rem;box-shadow:var(--shadow-sm);}
+.indic-estrelas{display:flex;gap:.2rem;margin:.4rem 0;}
+.indic-star{font-size:1rem;cursor:pointer;}
+
+/* TUT STEP */
+.tut-step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem;margin-bottom:.75rem;display:flex;gap:.9rem;box-shadow:var(--shadow-sm);}
+.tut-num{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.88rem;flex-shrink:0;}
+.tut-title{font-size:.88rem;font-weight:800;margin-bottom:.25rem;}
+.tut-desc{font-size:.76rem;color:var(--text2);line-height:1.65;}
+.tut-tip{background:var(--accent-dim);border-radius:var(--radius-xs);padding:.45rem .75rem;margin-top:.5rem;font-size:.73rem;color:var(--accent);}
+
+/* BARS */
+.bars-wrap{display:flex;align-items:flex-end;justify-content:space-around;height:90px;padding:0 .5rem;margin:.5rem 0;}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:.28rem;}
+.bar{width:32px;border-radius:6px 6px 0 0;}
+.bar-lbl{font-size:.62rem;color:var(--muted);font-weight:700;}
+
+/* LOGIN */
+.login-bg{background:linear-gradient(160deg,var(--accent-dim) 0%,var(--bg) 50%,var(--green-dim) 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;}
+.login-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:2rem;width:100%;max-width:360px;box-shadow:0 16px 48px rgba(37,99,235,.12);}
+.logo-ring{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin:0 auto .7rem;box-shadow:0 6px 24px rgba(37,99,235,.3);}
+.logo-name{font-size:1.6rem;font-weight:900;color:var(--accent);text-align:center;}
+.logo-sub{font-size:.68rem;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;text-align:center;margin-bottom:.4rem;}
+.login-sep{display:flex;align-items:center;gap:.7rem;color:var(--muted);font-size:.73rem;margin:.7rem 0;}
+.login-sep::before,.login-sep::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* NOTIF BADGE */
+.notif-dot{width:8px;height:8px;background:var(--red);border-radius:50%;position:absolute;top:2px;right:2px;animation:blink 1s infinite;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px;}
+/* PIN */
+.pin-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--border2);background:transparent;transition:all .15s;}
+.pin-dot.filled{background:var(--accent);border-color:var(--accent);}
+.pin-key{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:1rem;font-size:1.4rem;font-weight:800;cursor:pointer;color:var(--text);transition:all .15s;}
+.pin-key:active{background:var(--accent-dim);border-color:var(--accent);transform:scale(.93);}
+/* STATUS TABLE */
+.status-table{width:100%;border-collapse:collapse;font-size:.75rem;}
+.status-table th{background:var(--surface2);padding:.5rem .6rem;text-align:left;font-size:.67rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+.status-table td{padding:.55rem .6rem;border-bottom:1px solid var(--border);}
+.status-table tr:last-child td{border-bottom:none;}
+.status-row-green td{background:var(--green-dim);}
+.status-row-yellow td{background:var(--gold-light);}
+.status-row-red td{background:var(--red-dim);}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+<div class="watermark">SinvaApp • Desenvolvido por Sinva</div>
+
+<!-- ═══════ LOGIN ═══════ -->
+<div class="screen active" id="s-login" style="max-width:100%;background:transparent;">
+<div class="login-bg" style="flex:1;">
+<div class="login-card">
+  <div style="text-align:center;margin-bottom:1.5rem;">
+    <div class="logo-ring">💰</div>
+    <div class="logo-name">GD Finanças</div>
+    <div class="logo-sub">Gestão de Empréstimos</div>
+  </div>
+  <div style="font-size:1.05rem;font-weight:800;margin-bottom:.2rem;">Bem-vindo de volta!</div>
+  <div style="font-size:.78rem;color:var(--muted);margin-bottom:1.2rem;">Faça login para acessar sua conta</div>
+  <div class="form-group"><label class="form-label">E-mail</label><input class="form-input" id="l-email" type="email" value="gedivam@email.com"></div>
+  <div class="form-group"><label class="form-label">Senha</label><input class="form-input" id="l-senha" type="password" value="123456"></div>
+  <div style="text-align:right;font-size:.73rem;color:var(--accent);cursor:pointer;margin-bottom:.9rem;">Esqueci minha senha?</div>
+  <button class="btn btn-primary" onclick="doLogin()">Entrar</button>
+  <div class="login-sep">ou</div>
+  <button class="btn btn-secondary" onclick="toast('Em breve!')">Criar nova conta</button>
+  <div style="text-align:center;margin-top:1rem;font-size:.65rem;color:var(--muted2);">Versão 4.0 · GD Finanças<br><span style="color:var(--accent);font-weight:700;">Desenvolvido por SinvaApp</span></div>
+</div>
+</div>
+</div>
+
+<!-- ═══════ HOME ═══════ -->
+<div class="screen" id="s-home">
+<div class="topbar">
+  <div>
+    <div style="display:flex;align-items:center;gap:.4rem;">
+      <span style="font-size:1rem;font-weight:900;color:var(--accent);">GD</span>
+      <div class="topbar-title">Finanças</div>
+    </div>
+    <div class="topbar-sub" id="home-date"></div>
+  </div>
+  <div style="display:flex;gap:.5rem;align-items:center;">
+    <div style="position:relative;">
+      <button class="topbar-btn" id="btn-hoje-top" onclick="go('hoje')" style="display:none;background:var(--red);">🔔 Cobrar Hoje</button>
+    </div>
+    <button class="topbar-btn" onclick="renderHome();toast('✅ Atualizado!','ok')" style="background:var(--green-dim);color:var(--green);border:1px solid var(--green-light);" title="Atualizar">🔄</button>
+    <button class="topbar-btn" onclick="go('tutorial')" style="background:var(--surface2);color:var(--muted);border:1px solid var(--border);">❓</button>
+  </div>
+</div>
+<div class="page">
+  <!-- PERIODO -->
+  <div class="period-tabs">
+    <div class="period-tab active" onclick="changePeriod('dia',this)">Hoje</div>
+    <div class="period-tab" onclick="changePeriod('semana',this)">Semana</div>
+    <div class="period-tab" onclick="changePeriod('mes',this)">Mês</div>
+    <div class="period-tab" onclick="changePeriod('total',this)">Total</div>
+  </div>
+  <!-- HERO -->
+  <div class="hero-card">
+    <div style="font-size:.72rem;opacity:.8;font-weight:700;margin-bottom:.25rem;" id="h-periodo-label">Visão do Dia</div>
+    <div style="font-size:.8rem;opacity:.7;">A receber no período</div>
+    <div style="font-size:2rem;font-weight:900;margin:.15rem 0;" id="h-arec-hero">R$ 0,00</div>
+    <div style="font-size:.72rem;opacity:.75;" id="h-hero-sub">0 vencimentos</div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-ico">📤</div><div class="kpi-lbl">Emprestado</div><div class="kpi-val c-blue" id="h-emp">R$ 0</div></div>
+    <div class="kpi"><div class="kpi-ico">✅</div><div class="kpi-lbl">Recebido</div><div class="kpi-val c-green" id="h-rec">R$ 0</div></div>
+    <div class="kpi"><div class="kpi-ico">⏳</div><div class="kpi-lbl">A Receber</div><div class="kpi-val c-gold" id="h-ab">R$ 0</div></div>
+    <div class="kpi"><div class="kpi-ico">⚠️</div><div class="kpi-lbl">Vencidos</div><div class="kpi-val c-red" id="h-venc-val">R$ 0</div></div>
+  </div>
+  <!-- SALDOS -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.8rem;">
+    <div style="background:var(--accent-dim);border:1.5px solid var(--accent);border-radius:var(--radius-sm);padding:.8rem;cursor:pointer;" onclick="go('saldos')">
+      <div style="font-size:.62rem;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.2rem;">💼 Saldo de Giro</div>
+      <div style="font-size:1.1rem;font-weight:900;color:var(--accent);" id="h-saldo-giro">R$ 0,00</div>
+      <div style="font-size:.62rem;color:var(--muted);margin-top:.1rem;">Capital em circulação</div>
+    </div>
+    <div style="background:var(--green-dim);border:1.5px solid var(--green);border-radius:var(--radius-sm);padding:.8rem;cursor:pointer;" onclick="go('saldos')">
+      <div style="font-size:.62rem;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.2rem;">🏦 Saldo de Reserva</div>
+      <div style="font-size:1.1rem;font-weight:900;color:var(--green);" id="h-saldo-reserva">R$ 0,00</div>
+      <div style="font-size:.62rem;color:var(--muted);margin-top:.1rem;">Reserva guardada</div>
+    </div>
+  </div>
+  <!-- GRAFICO SALDOS -->
+  <div id="h-grafico-saldos" style="margin-bottom:.8rem;"></div>
+  <!-- COBRAR HOJE -->
+  <div id="cobrar-hoje-home"></div>
+  <!-- FILTROS -->
+  <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:.8rem;margin-bottom:.8rem;">
+    <div style="font-size:.7rem;font-weight:800;color:var(--muted);margin-bottom:.6rem;text-transform:uppercase;letter-spacing:.05em;">🔍 Buscar contratos</div>
+    <input class="form-input" id="h-busca-nome" placeholder="Nome da pessoa..." oninput="aplicarFiltroHome()" style="margin-bottom:.5rem;font-size:.82rem;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.5rem;">
+      <input class="form-input" id="h-busca-mes" type="month" oninput="aplicarFiltroHome()" title="Filtrar por mês/ano" style="font-size:.78rem;">
+      <input class="form-input" id="h-busca-data" type="date" oninput="aplicarFiltroHome()" title="Data específica" style="font-size:.78rem;">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr auto;gap:.5rem;">
+      <select class="form-input" id="h-ordem" onchange="aplicarFiltroHome()" style="font-size:.78rem;">
+        <option value="recente">Mais recente</option>
+        <option value="maior">Valor ↓ maior primeiro</option>
+        <option value="menor">Valor ↑ menor primeiro</option>
+        <option value="venc">Próximo vencimento</option>
+      </select>
+      <button onclick="limparFiltros()" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem .8rem;font-size:.75rem;color:var(--muted);cursor:pointer;white-space:nowrap;">✕ Limpar</button>
+    </div>
+  </div>
+  <!-- RESULTADO FILTRO -->
+  <div id="h-filtro-resultados" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+      <div style="font-size:.75rem;font-weight:800;color:var(--accent);">Resultado da busca</div>
+    </div>
+    <div id="h-lista-filtro"></div>
+  </div>
+  <!-- STATUS TABLE -->
+  <div class="sec-hdr"><div class="sec-title">📊 Painel de Compromissos</div><div class="sec-link" onclick="go('alertas')">Ver todos</div></div>
+  <div id="h-status-table" style="margin-bottom:.7rem;"></div>
+  <!-- PROXIMOS -->
+  <div class="sec-hdr"><div class="sec-title">📅 Próximos Vencimentos</div><div class="sec-link" onclick="go('alertas')">Ver todos</div></div>
+  <div id="h-prox"></div>
+</div>
+<div class="bnav" id="bnav-home">
+  <div class="bnav-item active" onclick="navTo('home')"><div class="bnav-icon">🏠</div><div class="bnav-label">Início</div></div>
+  <div class="bnav-item" onclick="navTo('emprestimos')"><div class="bnav-icon">📋</div><div class="bnav-label">Contratos</div></div>
+  <div class="bnav-add" onclick="go('novo')">+</div>
+  <div class="bnav-item" onclick="navTo('indicacoes')"><div class="bnav-icon">⭐</div><div class="bnav-label">Indicações</div></div>
+  <div class="bnav-item" onclick="navTo('mais')"><div class="bnav-icon">⋯</div><div class="bnav-label">Mais</div></div>
+</div>
+</div>
+
+<!-- ═══════ EMPRÉSTIMOS ═══════ -->
+<div class="screen" id="s-emprestimos">
+<div class="topbar">
+  <div class="topbar-title" id="emp-topbar-title">Contratos</div>
+  <div style="display:flex;gap:.4rem;" id="emp-topbar-btns-normal">
+    <button class="topbar-btn" onclick="ativarSelecaoMultipla()" style="background:var(--red-dim);color:var(--red);border:1px solid var(--red-light);">🗑️ Selecionar</button>
+    <button class="topbar-btn" onclick="go('novo')">+ Novo</button>
+  </div>
+  <div style="display:none;gap:.4rem;" id="emp-topbar-btns-selecao">
+    <button class="topbar-btn" onclick="selecionarTodos()" style="background:var(--surface2);color:var(--muted);border:1px solid var(--border);">Todos</button>
+    <button class="topbar-btn" onclick="excluirSelecionados()" style="background:var(--red);color:#fff;">🗑️ Excluir</button>
+    <button class="topbar-btn" onclick="cancelarSelecao()" style="background:var(--surface2);color:var(--muted);border:1px solid var(--border);">✕ Cancelar</button>
+  </div>
+</div>
+<div class="page">
+  <div class="tabs" id="emp-tabs">
+    <div class="tab active" onclick="filterEmp('todos',this)">Todos</div>
+    <div class="tab" onclick="filterEmp('ativos',this)">Ativos</div>
+    <div class="tab" onclick="filterEmp('quitados',this)">Quitados</div>
+    <div class="tab" onclick="filterEmp('atrasados',this)">Em Atraso</div>
+  </div>
+  <div id="list-emp"></div>
+</div>
+<div class="bnav">
+  <div class="bnav-item" onclick="navTo('home')"><div class="bnav-icon">🏠</div><div class="bnav-label">Início</div></div>
+  <div class="bnav-item active" onclick="navTo('emprestimos')"><div class="bnav-icon">📋</div><div class="bnav-label">Contratos</div></div>
+  <div class="bnav-add" onclick="go('novo')">+</div>
+  <div class="bnav-item" onclick="navTo('indicacoes')"><div class="bnav-icon">⭐</div><div class="bnav-label">Indicações</div></div>
+  <div class="bnav-item" onclick="navTo('mais')"><div class="bnav-icon">⋯</div><div class="bnav-label">Mais</div></div>
+</div>
+</div>
+
+<!-- ═══════ INDICAÇÕES ═══════ -->
+<div class="screen" id="s-indicacoes">
+<div class="topbar"><div class="topbar-title">Indicações</div><button class="topbar-btn" onclick="abrirModalIndicacao()">+ Indicar</button></div>
+<div class="page">
+  <div class="hero-card" style="text-align:center;padding:1.2rem;">
+    <div style="font-size:.72rem;opacity:.8;margin-bottom:.2rem;">Total de Indicações</div>
+    <div style="font-size:2rem;font-weight:900;" id="indic-total">0</div>
+    <div style="font-size:.72rem;opacity:.75;">pessoas indicadas</div>
+  </div>
+  <div class="sec-hdr"><div class="sec-title">👥 Quem Indicou Quem</div><div class="sec-link" onclick="abrirModalIndicacao()">+ Novo</div></div>
+  <div id="list-indicacoes"></div>
+  <div class="card" style="margin-top:.5rem;background:var(--accent-dim);border-color:var(--accent);">
+    <div style="font-size:.78rem;font-weight:800;color:var(--accent);margin-bottom:.3rem;">💡 Como usar as indicações?</div>
+    <div style="font-size:.73rem;color:var(--text2);line-height:1.6;">Registre quem indicou cada cliente. Assim você sabe sua rede de indicações, pode oferecer benefícios a quem mais indica, e acompanhar quantos clientes cada indicador trouxe.</div>
+  </div>
+</div>
+<div class="bnav">
+  <div class="bnav-item" onclick="navTo('home')"><div class="bnav-icon">🏠</div><div class="bnav-label">Início</div></div>
+  <div class="bnav-item" onclick="navTo('emprestimos')"><div class="bnav-icon">📋</div><div class="bnav-label">Contratos</div></div>
+  <div class="bnav-add" onclick="go('novo')">+</div>
+  <div class="bnav-item active" onclick="navTo('indicacoes')"><div class="bnav-icon">⭐</div><div class="bnav-label">Indicações</div></div>
+  <div class="bnav-item" onclick="navTo('mais')"><div class="bnav-icon">⋯</div><div class="bnav-label">Mais</div></div>
+</div>
+</div>
+
+<!-- ═══════ MAIS ═══════ -->
+<div class="screen" id="s-mais">
+<div class="topbar"><div class="topbar-title">Mais Opções</div></div>
+<div class="page">
+  <div class="form-section">Ferramentas</div>
+  <div class="item-row" onclick="go('relatorios')"><div class="avatar">📊</div><div class="item-info"><div class="item-name">Relatórios</div><div class="item-sub">Visão por dia, semana e mês</div></div><div style="color:var(--muted2);">›</div></div>
+  <div class="item-row" onclick="go('saldos')"><div class="avatar" style="background:var(--accent-dim);">💰</div><div class="item-info"><div class="item-name">Meus Saldos</div><div class="item-sub">Giro, reserva e movimentos</div></div><div style="color:var(--muted2);">›</div></div>
+  <div class="item-row" onclick="go('contatos')"><div class="avatar" style="background:var(--purple-light);">📱</div><div class="item-info"><div class="item-name">Contatos</div><div class="item-sub">Importar e gerenciar contatos</div></div><div style="color:var(--muted2);">›</div></div>
+  <div class="item-row" onclick="go('alertas')"><div class="avatar" style="background:var(--red-light);">🔔</div><div class="item-info"><div class="item-name">Alertas</div><div class="item-sub">Vencimentos e inadimplentes</div></div><div style="color:var(--muted2);">›</div></div>
+  <div class="item-row" onclick="go('hoje')"><div class="avatar" style="background:var(--red-light);">📅</div><div class="item-info"><div class="item-name">Cobrar Hoje</div><div class="item-sub">Quem vence hoje — enviar WhatsApp</div></div><div style="color:var(--muted2);">›</div></div>
+  <div class="item-row" onclick="go('comprovantes')"><div class="avatar" style="background:var(--green-light);">📎</div><div class="item-info"><div class="item-name">Comprovantes</div><div class="item-sub">Galeria de comprovantes</div></div><div style="color:var(--muted2);">›</div></div>
+  <div class="item-row" onclick="go('enviar-rel')"><div class="avatar" style="background:var(--purple-light);">📤</div><div class="item-info"><div class="item-name">Enviar Relatório</div><div class="item-sub">Compartilhar via WhatsApp</div></div><div style="color:var(--muted2);">›</div></div>
+  <div class="form-section" style="margin-top:1rem;">Sistema</div>
+  <div class="item-row" onclick="go('tutorial')"><div class="avatar">📖</div><div class="item-info"><div class="item-name">Tutorial</div><div class="item-sub">Como usar o app</div></div><div style="color:var(--muted2);">›</div></div>
+  <div class="item-row" onclick="go('autenticacao')"><div class="avatar" style="background:var(--gold-light);">🔑</div><div class="item-info"><div class="item-name">Autenticação</div><div class="item-sub">PIN, biometria, segurança extra</div></div><div style="color:var(--muted2);">›</div></div>
+  <div class="item-row" onclick="abrirBackup()"><div class="avatar" style="background:var(--green-light);">🛡️</div><div class="item-info"><div class="item-name">Segurança e Backup</div><div class="item-sub">E-mail diário, WhatsApp, restaurar dados</div></div><div style="color:var(--muted2);">›</div></div>
+  <div class="item-row" onclick="go('config')"><div class="avatar">⚙️</div><div class="item-info"><div class="item-name">Configurações</div><div class="item-sub">Firebase e preferências</div></div><div style="color:var(--muted2);">›</div></div>
+  <div class="item-row" onclick="doLogout()"><div class="avatar" style="background:var(--red-light);">🚪</div><div class="item-info"><div class="item-name">Sair</div><div class="item-sub">Fazer logout</div></div><div style="color:var(--muted2);">›</div></div>
+  <div style="text-align:center;margin-top:1.5rem;padding:1rem;background:var(--accent-dim);border-radius:var(--radius-sm);border:1px solid var(--border);">
+    <div style="font-size:.65rem;color:var(--muted);">Desenvolvido por</div>
+    <div style="font-size:.95rem;font-weight:900;color:var(--accent);">SinvaApp</div>
+    <div style="font-size:.63rem;color:var(--muted2);">GD Finanças v4.0 · Todos os direitos reservados</div>
+  </div>
+</div>
+<div class="bnav">
+  <div class="bnav-item" onclick="navTo('home')"><div class="bnav-icon">🏠</div><div class="bnav-label">Início</div></div>
+  <div class="bnav-item" onclick="navTo('emprestimos')"><div class="bnav-icon">📋</div><div class="bnav-label">Contratos</div></div>
+  <div class="bnav-add" onclick="go('novo')">+</div>
+  <div class="bnav-item" onclick="navTo('indicacoes')"><div class="bnav-icon">⭐</div><div class="bnav-label">Indicações</div></div>
+  <div class="bnav-item active" onclick="navTo('mais')"><div class="bnav-icon">⋯</div><div class="bnav-label">Mais</div></div>
+</div>
+</div>
+
+<!-- ═══════ NOVO CONTRATO ═══════ -->
+<div class="screen" id="s-novo">
+<div class="topbar"><div class="topbar-left"><button class="topbar-back" onclick="back()">←</button><div class="topbar-title">Novo Contrato</div></div></div>
+<div class="steps">
+  <div class="step-dot active" id="sd1">1</div><div class="step-lbl active" id="sl1">Cliente</div>
+  <div class="step-line" id="sln1"></div>
+  <div class="step-dot" id="sd2">2</div><div class="step-lbl" id="sl2">Valores</div>
+  <div class="step-line" id="sln2"></div>
+  <div class="step-dot" id="sd3">3</div><div class="step-lbl" id="sl3">Resumo</div>
+</div>
+<div class="page">
+<div class="step-panel active" id="sp1">
+  <div class="form-section">Dados do Cliente</div>
+  <div class="form-group"><label class="form-label">Nome completo *</label>
+    <div style="display:flex;gap:.5rem;">
+      <input class="form-input" id="f-nome" placeholder="Ex: João Silva" style="flex:1;">
+      <button type="button" onclick="abrirImportContatos()" style="background:var(--accent-dim);border:1.5px solid var(--accent);color:var(--accent);border-radius:var(--radius-sm);padding:.72rem .8rem;cursor:pointer;font-size:.85rem;white-space:nowrap;font-weight:700;" title="Importar contato">📱</button>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">CPF</label><input class="form-input" id="f-cpf" placeholder="000.000.000-00" maxlength="14" oninput="maskCPF(this)"></div>
+    <div class="form-group"><label class="form-label">RG</label><input class="form-input" id="f-rg" placeholder="00.000.000-0" maxlength="12"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Telefone 1 (WhatsApp)</label><input class="form-input" id="f-tel" type="tel" placeholder="(11) 99999-9999" maxlength="15" oninput="maskTel(this)"></div>
+    <div class="form-group"><label class="form-label">Telefone 2</label><input class="form-input" id="f-tel2" type="tel" placeholder="(11) 99999-9999" maxlength="15" oninput="maskTel(this)"></div>
+  </div>
+  <div class="form-group"><label class="form-label">Endereço</label><input class="form-input" id="f-end" placeholder="Rua, número, bairro"></div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Estado</label>
+      <select class="form-input" id="f-estado" onchange="atualizarCidades()">
+        <option value="">— UF —</option>
+        <option>AC</option><option>AL</option><option>AP</option><option>AM</option>
+        <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
+        <option>GO</option><option>MA</option><option>MT</option><option>MS</option>
+        <option>MG</option><option>PA</option><option>PB</option><option>PR</option>
+        <option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+        <option>RS</option><option>RO</option><option>RR</option><option>SC</option>
+        <option>SP</option><option>SE</option><option>TO</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">CEP</label><input class="form-input" id="f-cep" placeholder="00000-000" maxlength="9" oninput="maskCEP(this)"></div>
+  </div>
+  <div class="form-group"><label class="form-label">Cidade</label>
+    <input class="form-input" id="f-cidade" placeholder="Digite a cidade..." list="f-cidade-list">
+    <datalist id="f-cidade-list"></datalist>
+  </div>
+  <div class="form-group"><label class="form-label">Indicado por (opcional)</label>
+    <select class="form-input" id="f-indicador">
+      <option value="">— Nenhum —</option>
+    </select>
+  </div>
+  <div class="form-group"><label class="form-label">Nível da Indicação</label>
+    <select class="form-input" id="f-nivel-indicacao">
+      <option value="">— Selecione —</option>
+      <option value="Amigo">👫 Amigo</option>
+      <option value="Irmão">👬 Irmão</option>
+      <option value="Irmã">👭 Irmã</option>
+      <option value="Cônjuge">💑 Cônjuge</option>
+      <option value="Pai">👨 Pai</option>
+      <option value="Mãe">👩 Mãe</option>
+      <option value="Filho">👦 Filho</option>
+      <option value="Filha">👧 Filha</option>
+      <option value="Colega de serviço">🤝 Colega de serviço</option>
+      <option value="Vizinho">🏘️ Vizinho</option>
+      <option value="Conhecido">🙋 Conhecido</option>
+    </select>
+  </div>
+  <div class="form-group"><label class="form-label">Observações / Garantia</label><textarea class="form-input" id="f-obs" rows="2" placeholder="Garantia, motivo..."></textarea></div>
+  <div style="height:.5rem;"></div>
+  <button class="btn btn-primary" onclick="nextStep(2)">Continuar →</button>
+</div>
+<div class="step-panel" id="sp2">
+  <div class="form-section">Tipo de Contrato</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.9rem;">
+    <div id="tipo-parcelado-btn" onclick="setTipoContrato('parcelado')" style="border:2px solid var(--accent);background:var(--accent-dim);border-radius:var(--radius-sm);padding:.8rem;text-align:center;cursor:pointer;">
+      <div style="font-size:1.2rem;">📅</div>
+      <div style="font-size:.78rem;font-weight:800;color:var(--accent);">Parcelado</div>
+      <div style="font-size:.65rem;color:var(--muted);margin-top:.1rem;">Capital + juros em parcelas</div>
+    </div>
+    <div id="tipo-compromisso-btn" onclick="setTipoContrato('compromisso')" style="border:2px solid var(--border);background:var(--surface2);border-radius:var(--radius-sm);padding:.8rem;text-align:center;cursor:pointer;">
+      <div style="font-size:1.2rem;">🤝</div>
+      <div style="font-size:.78rem;font-weight:800;color:var(--muted);">Compromisso</div>
+      <div style="font-size:.65rem;color:var(--muted);margin-top:.1rem;">Só juro/mês + capital no final</div>
+    </div>
+  </div>
+  <div class="form-section">Valores do Empréstimo</div>
+  <div class="form-group"><label class="form-label">Valor emprestado (R$) *</label><input class="form-input" id="ns-valor" type="number" placeholder="0,00" step="0.01" oninput="calcPrev()"></div>
+  <div class="form-group"><label class="form-label">Juros prefixados (% a.m.) *</label>
+    <select class="form-input" id="ns-juros" onchange="calcPrev()">
+      <option value="0">0% — Sem juros</option><option value="1">1% a.m.</option><option value="2" selected>2% a.m.</option><option value="3">3% a.m.</option><option value="4">4% a.m.</option><option value="5">5% a.m.</option><option value="8">8% a.m.</option><option value="10">10% a.m.</option><option value="custom">Outro valor...</option>
+    </select>
+  </div>
+  <div id="jcw" style="display:none" class="form-group"><label class="form-label">Juros personalizado (%)</label><input class="form-input" id="ns-jcst" type="number" step="0.1" oninput="calcPrev()"></div>
+  <div id="wrap-parcelas" class="form-group"><label class="form-label">Número de parcelas *</label>
+    <input class="form-input" id="ns-parc" type="number" min="1" max="360" value="5" oninput="calcPrev()" placeholder="Ex: 12">
+  </div>
+  <div id="wrap-meses" class="form-group" style="display:none;"><label class="form-label">Duração (meses) — juro mensal + capital no final *</label>
+    <select class="form-input" id="ns-meses" onchange="calcPrev()">
+      <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option value="6">6</option><option>8</option><option value="10" selected>10</option><option>12</option><option>18</option><option>24</option>
+    </select>
+  </div>
+  <div class="form-group"><label class="form-label" id="lbl-data1">Data do 1º vencimento *</label><input class="form-input" id="ns-data1" type="date" oninput="calcPrev()"></div>
+  <div id="calc-prev-box" style="display:none;background:var(--accent-dim);border:1.5px solid var(--accent);border-radius:var(--radius-sm);padding:.9rem;margin-bottom:.8rem;">
+    <div style="font-size:.72rem;font-weight:800;color:var(--accent);margin-bottom:.5rem;">PRÉVIA DO CONTRATO</div>
+    <div id="calc-prev-rows"></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="nextStep(1)">← Voltar</button>
+    <button class="btn btn-primary" onclick="nextStep(3)">Continuar →</button>
+  </div>
+</div>
+<div class="step-panel" id="sp3">
+  <div class="hero-card" style="margin-bottom:1rem;">
+    <div style="font-size:.72rem;opacity:.8;margin-bottom:.2rem;">Resumo do Contrato</div>
+    <div id="s3-nome" style="font-size:1.05rem;font-weight:900;"></div>
+  </div>
+  <div class="card" id="s3-rows" style="margin-bottom:.9rem;"></div>
+  <div id="s3-parc"></div>
+  <div style="height:.5rem;"></div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="nextStep(2)">← Voltar</button>
+    <button class="btn btn-green" onclick="salvarContrato()">✅ Salvar</button>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- ═══════ DETALHE ═══════ -->
+<div class="screen" id="s-detalhe">
+<div class="topbar">
+  <div class="topbar-left"><button class="topbar-back" onclick="back()">←</button><div><div class="topbar-title" id="d-topbar-nome"></div></div></div>
+  <div style="display:flex;gap:.4rem;">
+    <button class="btn-icon" onclick="renderDetalhe();renderHome();toast('✅ Atualizado!','ok')" title="Atualizar" style="background:var(--green-dim);color:var(--green);">🔄</button>
+    <button class="btn-icon" onclick="envWpp(curId)">📱</button>
+    <button class="btn-icon" onclick="excluirAtual()">🗑️</button>
+  </div>
+</div>
+<div class="page">
+  <div class="hero-card" style="display:flex;gap:1rem;align-items:center;">
+    <div class="avatar" style="width:50px;height:50px;font-size:1.3rem;border:none;background:rgba(255,255,255,.2);" id="d-avatar">👤</div>
+    <div style="flex:1;">
+      <div style="font-weight:800;font-size:1rem;" id="d-nome"></div>
+      <div style="font-size:.72rem;opacity:.8;" id="d-data-criacao"></div>
+      <div style="margin-top:.35rem;" id="d-badge"></div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:1.25rem;font-weight:900;" id="d-val"></div>
+      <div style="font-size:.65rem;opacity:.75;">total c/ juros</div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:.8rem;"><div class="form-section" style="margin-top:0;">Resumo</div><div id="d-summ"></div></div>
+  <div id="d-prog-wrap"></div>
+  <div class="sec-hdr"><div class="sec-title" id="d-parc-title">Parcelas</div><div class="badge b-blue" id="d-parc-badge"></div></div>
+  <div id="d-parcelas"></div>
+  <div style="height:.5rem;"></div>
+  <div id="d-btns"></div>
+</div>
+</div>
+
+<!-- ═══════ PAGAMENTO ═══════ -->
+<div class="screen" id="s-pagamento">
+<div class="topbar"><div class="topbar-left"><button class="topbar-back" onclick="back()">←</button><div class="topbar-title">Registrar Pagamento</div></div></div>
+<div class="page">
+  <div class="card" id="pag-cli" style="margin-bottom:1rem;display:flex;align-items:center;gap:.8rem;"></div>
+  <div class="form-group"><label class="form-label">Data</label><input class="form-input" id="pag-data" type="date"></div>
+  <div class="form-group"><label class="form-label">Valor pago (R$)</label><input class="form-input" id="pag-valor" type="number" step="0.01"></div>
+  <div class="form-group"><label class="form-label">Status</label>
+    <select class="form-input" id="pag-status">
+      <option value="pago">✅ Pago</option>
+      <option value="nao_pago">❌ Não Pago</option>
+      <option value="parcial">⚠️ Parcial</option>
+    </select>
+  </div>
+  <div class="form-group"><label class="form-label">Forma</label>
+    <select class="form-input" id="pag-forma"><option>Pix</option><option>Dinheiro</option><option>Transferência</option><option>Outro</option></select>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Comprovante</label>
+    <div class="upload-area" onclick="document.getElementById('pag-file').click()">
+      <div style="font-size:1.4rem;margin-bottom:.3rem;">📄</div>
+      <div style="font-size:.8rem;color:var(--muted);">Toque para anexar comprovante</div>
+      <div id="pag-fname" style="margin-top:.4rem;font-size:.75rem;color:var(--green);font-weight:700;"></div>
+    </div>
+    <input type="file" id="pag-file" accept="image/*,application/pdf" style="display:none" onchange="document.getElementById('pag-fname').textContent='✅ '+this.files[0]?.name">
+  </div>
+  <div class="form-group"><label class="form-label">Obs</label><textarea class="form-input" id="pag-obs" rows="2"></textarea></div>
+  <button class="btn btn-green" onclick="confirmarPag()">✅ Confirmar Pagamento</button>
+</div>
+</div>
+
+<!-- ═══════ RELATORIOS ═══════ -->
+<div class="screen" id="s-relatorios">
+<div class="topbar"><div class="topbar-left"><button class="topbar-back" onclick="back()">←</button><div class="topbar-title">Relatórios</div></div><button class="topbar-btn" onclick="go('enviar-rel')">📤</button></div>
+<div class="page">
+  <div class="period-tabs" id="rel-period-tabs">
+    <div class="period-tab active" onclick="changeRelPeriod('dia',this)">Hoje</div>
+    <div class="period-tab" onclick="changeRelPeriod('semana',this)">Semana</div>
+    <div class="period-tab" onclick="changeRelPeriod('mes',this)">Mês</div>
+    <div class="period-tab" onclick="changeRelPeriod('total',this)">Total</div>
+  </div>
+  <div id="rel-content"></div>
+</div>
+</div>
+
+<!-- ═══════ ALERTAS ═══════ -->
+<div class="screen" id="s-alertas">
+<div class="topbar"><div class="topbar-left"><button class="topbar-back" onclick="back()">←</button><div class="topbar-title">Alertas</div></div></div>
+<div class="page">
+  <div class="tabs">
+    <div class="tab active" onclick="filterAlerta('todos',this)">Todos</div>
+    <div class="tab" onclick="filterAlerta('hoje',this)">Hoje</div>
+    <div class="tab" onclick="filterAlerta('semana',this)">Semana</div>
+    <div class="tab" onclick="filterAlerta('atrasados',this)">Atrasados</div>
+  </div>
+  <div id="alertas-list"></div>
+</div>
+</div>
+
+<!-- ═══════ COBRAR HOJE ═══════ -->
+<div class="screen" id="s-hoje">
+<div class="topbar"><div class="topbar-left"><button class="topbar-back" onclick="back()">←</button><div class="topbar-title">Cobrar Hoje</div></div></div>
+<div class="page" id="hoje-page"></div>
+</div>
+
+<!-- ═══════ COMPROVANTES ═══════ -->
+<div class="screen" id="s-comprovantes">
+<div class="topbar"><div class="topbar-left"><button class="topbar-back" onclick="back()">←</button><div class="topbar-title">Comprovantes</div></div></div>
+<div class="page">
+  <div class="tabs">
+    <div class="tab active" onclick="filterComp('todos',this)">Todos</div>
+    <div class="tab" onclick="filterComp('pagos',this)">Pagos</div>
+    <div class="tab" onclick="filterComp('pendentes',this)">Pendentes</div>
+  </div>
+  <div id="comp-list"></div>
+  <button class="btn btn-secondary" onclick="document.getElementById('comp-extra').click()">+ Adicionar Comprovante</button>
+  <input type="file" id="comp-extra" style="display:none" onchange="toast('✅ Comprovante adicionado!','ok')">
+</div>
+</div>
+
+<!-- ═══════ ENVIAR RELATÓRIO ═══════ -->
+<div class="screen" id="s-enviar-rel">
+<div class="topbar"><div class="topbar-left"><button class="topbar-back" onclick="back()">←</button><div class="topbar-title">Enviar Relatório</div></div></div>
+<div class="page">
+  <div class="card" style="margin-bottom:1rem;background:var(--accent-dim);border-color:var(--accent);">
+    <div style="font-size:.72rem;font-weight:800;color:var(--accent);margin-bottom:.4rem;">📊 Prévia do Relatório</div>
+    <div style="font-size:.78rem;color:var(--text2);line-height:1.7;white-space:pre-line;" id="rel-prev"></div>
+  </div>
+  <div class="form-section">Enviar via WhatsApp</div>
+  <div class="form-group"><label class="form-label">Número do destinatário</label><input class="form-input" id="wpp-num" type="tel" placeholder="(11) 99999-9999"></div>
+  <button class="wpp-btn" onclick="enviarWppRel()">📱 Enviar pelo WhatsApp</button>
+  <div class="card" style="margin-top:1rem;background:var(--green-dim);border-color:var(--green);">
+    <div style="font-size:.75rem;color:var(--green);font-weight:700;margin-bottom:.3rem;">📤 Outras opções</div>
+    <button class="btn btn-secondary" style="margin-bottom:.5rem;" onclick="exportCSV()">📊 Exportar CSV (Excel)</button>
+    <button class="btn btn-secondary" onclick="compartilharTexto()">↗️ Compartilhar texto</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══════ TUTORIAL ═══════ -->
+<div class="screen" id="s-tutorial">
+<div class="topbar"><div class="topbar-left"><button class="topbar-back" onclick="back()">←</button><div class="topbar-title">Tutorial</div></div></div>
+<div class="page">
+  <div class="hero-card" style="text-align:center;margin-bottom:1rem;">
+    <div style="font-size:1.8rem;margin-bottom:.4rem;">👋</div>
+    <div style="font-size:1rem;font-weight:800;">Bem-vindo ao GD Finanças!</div>
+    <div style="font-size:.75rem;opacity:.85;margin-top:.3rem;line-height:1.6;">Aprenda a usar o app em poucos minutos</div>
+  </div>
+  <div class="tut-step"><div class="tut-num">1</div><div><div class="tut-title">Criar um Novo Contrato</div><div class="tut-desc">Toque no botão <strong>+</strong> no centro da barra inferior. Preencha nome, telefone (WhatsApp) e o valor do empréstimo. Escolha os juros e o número de parcelas.</div><div class="tut-tip">💡 Salve o telefone com DDD para cobrar pelo WhatsApp!</div></div></div>
+  <div class="tut-step"><div class="tut-num">2</div><div><div class="tut-title">Como Funciona o Parcelado</div><div class="tut-desc">A pessoa paga o valor + juros dividido em parcelas mensais fixas. Exemplo: R$ 1.000 a 2% em 5x = R$ 1.020 ÷ 5 = <strong>R$ 204/mês</strong>.</div></div></div>
+  <div class="tut-step"><div class="tut-num">3</div><div><div class="tut-title">Registrar Pagamentos</div><div class="tut-desc">Abra o contrato → toque em <strong>Registrar Pagamento</strong>. Informe valor, data e status (Pago, Não Pago ou Parcial). Você pode anexar foto do comprovante.</div></div></div>
+  <div class="tut-step"><div class="tut-num">4</div><div><div class="tut-title">Cobrar Hoje</div><div class="tut-desc">Quando alguém vence hoje, aparece o botão <strong style="color:var(--red);">🔔 Cobrar Hoje</strong> vermelho no topo. Toque para ver quem paga e mandar cobrança direta pelo WhatsApp!</div><div class="tut-tip">💡 A mensagem já vem pronta com nome e valor!</div></div></div>
+  <div class="tut-step"><div class="tut-num">5</div><div><div class="tut-title">Visão por Período</div><div class="tut-desc">Na tela inicial, use os botões <strong>Hoje / Semana / Mês / Total</strong> para ver quanto você tem a receber em cada período.</div></div></div>
+  <div class="tut-step"><div class="tut-num">6</div><div><div class="tut-title">Indicações</div><div class="tut-desc">Na aba <strong>⭐ Indicações</strong> você registra quem indicou cada cliente. Ótimo para acompanhar sua rede e recompensar quem mais traz clientes.</div></div></div>
+  <div class="tut-step"><div class="tut-num">7</div><div><div class="tut-title">Relatórios e WhatsApp</div><div class="tut-desc">Em <strong>Mais → Relatórios</strong> você vê o resumo financeiro por período. Em <strong>Enviar Relatório</strong> você compartilha por WhatsApp ou exporta CSV para Excel.</div></div></div>
+  <div style="height:.5rem;"></div>
+  <button class="btn btn-primary" onclick="back()">✅ Entendido! Começar</button>
+  <div style="text-align:center;margin-top:1rem;font-size:.65rem;color:var(--muted2);">GD Finanças v4.0 · Desenvolvido por <strong style="color:var(--accent);">SinvaApp</strong></div>
+</div>
+</div>
+
+<!-- ═══════ CONFIG ═══════ -->
+<div class="screen" id="s-config">
+<div class="topbar"><div class="topbar-left"><button class="topbar-back" onclick="back()">←</button><div class="topbar-title">Configurações</div></div></div>
+<div class="page">
+  <div class="form-section">Banco de Dados Online (Firebase)</div>
+  <div class="info-box">Configure para sincronizar entre dispositivos e ter backup automático. Sem isso, os dados ficam apenas neste celular.</div>
+  <div class="form-group"><label class="form-label">API Key</label><input class="form-input" id="fb-apikey" placeholder="AIzaSy..."></div>
+  <div class="form-group"><label class="form-label">Project ID</label><input class="form-input" id="fb-proj" placeholder="meu-projeto"></div>
+  <div class="form-group"><label class="form-label">Auth Domain</label><input class="form-input" id="fb-auth" placeholder="projeto.firebaseapp.com"></div>
+  <button class="btn btn-primary" onclick="salvarFB()">☁️ Salvar Configuração</button>
+  <div id="fb-status" style="text-align:center;margin-top:.7rem;font-size:.75rem;color:var(--muted);"></div>
+  <div class="form-section" style="margin-top:1.2rem;">Meu WhatsApp (para cobranças)</div>
+  <div class="form-group"><label class="form-label">Meu telefone</label><input class="form-input" id="cfg-tel" placeholder="(11) 99999-9999"></div>
+  <button class="btn btn-secondary" onclick="salvarCfg()">💾 Salvar</button>
+</div>
+</div>
+
+<!-- MODAL INDICAÇÃO -->
+<div class="modal-over" id="modal-indic">
+<div class="modal-sheet">
+  <div class="modal-handle"></div>
+  <div style="font-size:.95rem;font-weight:800;margin-bottom:1rem;">Registrar Indicação</div>
+  <div class="form-group"><label class="form-label">Cliente indicado</label>
+    <select class="form-input" id="indic-cliente"></select>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Indicado por</label>
+    <div style="display:flex;gap:.5rem;margin-bottom:.4rem;flex-wrap:wrap;" id="indic-chips"></div>
+    <input class="form-input" id="indic-por" placeholder="Digite ou escolha acima..." list="indic-por-list" autocomplete="off">
+    <datalist id="indic-por-list"></datalist>
+    <div style="font-size:.68rem;color:var(--muted);margin-top:.3rem;">Toque em um nome acima para preencher rapidamente, ou escreva qualquer nome.</div>
+  </div>
+  <div class="form-group"><label class="form-label">Observação</label><textarea class="form-input" id="indic-obs" rows="2" placeholder="Detalhes..."></textarea></div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="fecharModal('modal-indic')">Cancelar</button>
+    <button class="btn btn-primary" onclick="salvarIndicacao()">Salvar</button>
+  </div>
+</div>
+</div>
+
+
+<!-- ═══════ CONTATOS ═══════ -->
+<div class="screen" id="s-contatos">
+<div class="topbar"><div class="topbar-left"><button class="topbar-back" onclick="back()">←</button><div><div class="topbar-title">📱 Contatos</div><div class="topbar-sub">Importar e gerenciar</div></div></div><button class="topbar-btn" onclick="salvarContatoManual()">+ Manual</button></div>
+<div class="page">
+  <div class="info-box">Adicione contatos manualmente ou importe da agenda do celular (disponível em navegadores compatíveis).</div>
+  <button class="btn btn-primary" onclick="importarAgenda()" style="margin-bottom:.8rem;">📱 Importar da Agenda do Celular</button>
+  <div class="search-wrap">
+    <span class="search-ico">🔍</span>
+    <input class="form-input" id="contatos-busca" placeholder="Buscar contato..." oninput="filtrarContatos(this.value)" style="padding-left:2.2rem;">
+  </div>
+  <div id="contatos-import-preview" style="display:none;margin-bottom:.8rem;"></div>
+  <div class="sec-hdr"><div class="sec-title" id="contatos-count-title">Contatos Salvos (0)</div></div>
+  <div id="lista-contatos"></div>
+</div>
+</div>
+
+<!-- ═══════ AUTENTICAÇÃO ═══════ -->
+<div class="screen" id="s-autenticacao">
+<div class="topbar"><div class="topbar-left"><button class="topbar-back" onclick="back()">←</button><div><div class="topbar-title">🔑 Autenticação</div><div class="topbar-sub">Configure seu acesso</div></div></div></div>
+<div class="page">
+  <div class="hero-card" style="text-align:center;margin-bottom:1rem;">
+    <div style="font-size:1.8rem;margin-bottom:.4rem;">🔐</div>
+    <div style="font-size:1rem;font-weight:800;">Segurança do Acesso</div>
+    <div style="font-size:.75rem;opacity:.85;margin-top:.3rem;">Configure como deseja entrar no app</div>
+  </div>
+
+  <!-- SENHA ATUAL -->
+  <div class="card" style="margin-bottom:.8rem;">
+    <div class="form-section" style="margin-top:0;">🔒 Alterar Senha</div>
+    <div class="form-group"><label class="form-label">Senha atual</label><input class="form-input" id="auth-senha-atual" type="password" placeholder="Digite a senha atual"></div>
+    <div class="form-group"><label class="form-label">Nova senha</label><input class="form-input" id="auth-senha-nova" type="password" placeholder="Mínimo 4 caracteres"></div>
+    <div class="form-group"><label class="form-label">Confirmar nova senha</label><input class="form-input" id="auth-senha-conf" type="password" placeholder="Repita a nova senha"></div>
+    <button class="btn btn-primary" onclick="alterarSenha()">🔒 Salvar Nova Senha</button>
+    <div id="auth-senha-msg" style="text-align:center;margin-top:.5rem;font-size:.75rem;"></div>
+  </div>
+
+  <!-- PIN NUMÉRICO -->
+  <div class="card" style="margin-bottom:.8rem;">
+    <div class="form-section" style="margin-top:0;">🔢 PIN de 4 Dígitos</div>
+    <div style="font-size:.75rem;color:var(--muted);margin-bottom:.8rem;line-height:1.6;">Configure um PIN rápido de 4 dígitos para entrar sem digitar a senha completa.</div>
+    <div id="pin-status" style="padding:.6rem;border-radius:var(--radius-xs);background:var(--surface2);font-size:.78rem;margin-bottom:.8rem;text-align:center;"></div>
+    <div class="form-group"><label class="form-label">Digite o PIN (4 dígitos)</label>
+      <input class="form-input" id="auth-pin" type="number" maxlength="4" placeholder="0000" style="font-size:1.5rem;letter-spacing:.5rem;text-align:center;">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="removerPIN()">🗑️ Remover PIN</button>
+      <button class="btn btn-primary" onclick="salvarPIN()">✅ Ativar PIN</button>
+    </div>
+  </div>
+
+  <!-- BIOMETRIA -->
+  <div class="card" style="margin-bottom:.8rem;">
+    <div class="form-section" style="margin-top:0;">🫵 Biometria / Face ID</div>
+    <div style="font-size:.75rem;color:var(--muted);margin-bottom:.8rem;line-height:1.6;">Use sua digital ou reconhecimento facial para entrar rapidamente. Disponível em dispositivos compatíveis.</div>
+    <div id="bio-status" style="padding:.6rem;border-radius:var(--radius-xs);background:var(--surface2);font-size:.78rem;margin-bottom:.8rem;text-align:center;color:var(--muted);"></div>
+    <button class="btn btn-primary" onclick="configurarBiometria()">🫵 Configurar Biometria</button>
+  </div>
+
+  <!-- SESSÃO AUTO-LOCK -->
+  <div class="card" style="margin-bottom:.8rem;">
+    <div class="form-section" style="margin-top:0;">⏱️ Bloqueio Automático</div>
+    <div class="form-group"><label class="form-label">Bloquear após inatividade</label>
+      <select class="form-input" id="auth-autolock" onchange="salvarAutolock()">
+        <option value="0">Nunca bloquear</option>
+        <option value="1">1 minuto</option>
+        <option value="5" selected>5 minutos</option>
+        <option value="15">15 minutos</option>
+        <option value="30">30 minutos</option>
+        <option value="60">1 hora</option>
+      </select>
+    </div>
+    <div style="font-size:.72rem;color:var(--green);font-weight:700;" id="autolock-msg"></div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════ LOGIN PIN ═══════ -->
+<div class="screen" id="s-login-pin" style="max-width:100%;background:transparent;">
+<div class="login-bg" style="flex:1;">
+<div class="login-card">
+  <div style="text-align:center;margin-bottom:1.5rem;">
+    <div class="logo-ring">💰</div>
+    <div class="logo-name">GD Finanças</div>
+    <div class="logo-sub" id="pin-login-sub">Digite seu PIN</div>
+  </div>
+  <div style="display:flex;justify-content:center;gap:.7rem;margin-bottom:1.2rem;" id="pin-dots">
+    <div class="pin-dot" id="pd1"></div>
+    <div class="pin-dot" id="pd2"></div>
+    <div class="pin-dot" id="pd3"></div>
+    <div class="pin-dot" id="pd4"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:.7rem;">
+    <button class="pin-key" onclick="pinKey('1')">1</button>
+    <button class="pin-key" onclick="pinKey('2')">2</button>
+    <button class="pin-key" onclick="pinKey('3')">3</button>
+    <button class="pin-key" onclick="pinKey('4')">4</button>
+    <button class="pin-key" onclick="pinKey('5')">5</button>
+    <button class="pin-key" onclick="pinKey('6')">6</button>
+    <button class="pin-key" onclick="pinKey('7')">7</button>
+    <button class="pin-key" onclick="pinKey('8')">8</button>
+    <button class="pin-key" onclick="pinKey('9')">9</button>
+    <button class="pin-key" onclick="pinBio()" style="background:var(--accent-dim);color:var(--accent);">🫵</button>
+    <button class="pin-key" onclick="pinKey('0')">0</button>
+    <button class="pin-key" onclick="pinDel()" style="background:var(--red-dim);color:var(--red);">⌫</button>
+  </div>
+  <button class="btn btn-secondary" onclick="showScreen('login')" style="font-size:.75rem;">Usar senha completa</button>
+  <div style="text-align:center;margin-top:.8rem;font-size:.65rem;color:var(--muted2);">GD Finanças v4.0 · <strong style="color:var(--accent);">SinvaApp</strong></div>
+</div>
+</div>
+</div>
+
+<script>
+// ── DATA ─────────────────────────────
+let contratos = JSON.parse(localStorage.getItem('gdf3_contratos') || '[]');
+let indicacoes = JSON.parse(localStorage.getItem('gdf3_indicacoes') || '[]');
+let curId = null, hist = [], curStep = 1, alertaFiltro = 'todos', compFiltro = 'todos', empFiltro = 'todos', periodoHome = 'dia', periodoRel = 'dia';
+
+const save = () => {
+  localStorage.setItem('gdf3_contratos', JSON.stringify(contratos));
+  localStorage.setItem('gdf3_indicacoes', JSON.stringify(indicacoes));
+  localStorage.setItem('gdf3_saldos', JSON.stringify(saldos));
+};
+let saldos = JSON.parse(localStorage.getItem('gdf3_saldos') || '{"giro":0,"reserva":0,"movimentos":[]}');
+const R = v => 'R$ '+parseFloat(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const dias = ds => { const h=new Date(); h.setHours(0,0,0,0); return Math.ceil((new Date(ds+'T12:00:00')-h)/86400000); };
+const emoji = n => ['👤','👨','👩','🧑','👦','👧','👱','🧔'][n.charCodeAt(0)%8];
+const pgPagos = c => (c.pags||[]).filter(p=>p.status==='pago').length;
+const totalRec = c => (c.pags||[]).filter(p=>p.status==='pago').reduce((s,p)=>s+parseFloat(p.valor||0),0);
+const isQuit = c => {
+  if(c.tipo==='compromisso'){
+    const capPago=(c.pags||[]).some(p=>p.tipoComp==='capital'&&p.status==='pago');
+    const jurosPagos=(c.pags||[]).filter(p=>p.tipoComp==='juro').every(p=>p.status==='pago');
+    return capPago && jurosPagos;
+  }
+  return pgPagos(c)>=c.parcelas;
+};
+const isAtras = c => (c.pags||[]).some(p=>(p.status==='pendente'||p.status==='nao_pago')&&dias(p.data)<0);
+const proxPend = c => (c.pags||[]).filter(p=>p.status==='pendente'||p.status==='nao_pago').sort((a,b)=>new Date(a.data)-new Date(b.data))[0];
+
+// DEMO DATA
+if (!contratos.length) {
+  const dt = d => { const x=new Date(); x.setDate(x.getDate()+d); return x.toISOString().split('T')[0]; };
+  const dtM = m => { const x=new Date(); x.setMonth(x.getMonth()+m); return x.toISOString().split('T')[0]; };
+  contratos = [
+    {id:'1',nome:'Maria Silva',tel:'11999990001',obs:'',valor:5000,juros:2,parcelas:5,data1:dt(-90),totalJuros:5300,valorParcela:1060,criado:dt(-90),indicadorId:'',
+     pags:[{data:dt(-90),valor:1060,forma:'Pix',status:'pago',obs:'',comp:'comp1.pdf'},{data:dt(-60),valor:1060,forma:'Pix',status:'pago',obs:'',comp:''},{data:dt(-30),valor:1060,forma:'Dinheiro',status:'pago',obs:'',comp:''},{data:dt(0),valor:1060,forma:'',status:'pendente',obs:'',comp:''},{data:dtM(1),valor:1060,forma:'',status:'pendente',obs:'',comp:''}]},
+    {id:'2',nome:'João Santos',tel:'11999990002',obs:'',valor:3200,juros:3,parcelas:3,data1:dt(-60),totalJuros:3392,valorParcela:1130.67,criado:dt(-60),
+     pags:[{data:dt(-60),valor:1130.67,forma:'Pix',status:'pago',obs:'',comp:''},{data:dt(-30),valor:1130.67,forma:'Transferência',status:'pago',obs:'',comp:''},{data:dt(2),valor:1130.67,forma:'',status:'pendente',obs:'',comp:''}]},
+    {id:'3',nome:'Carlos Andrade',tel:'11999990003',obs:'',valor:8000,juros:3,parcelas:4,data1:dt(-90),totalJuros:8720,valorParcela:2180,criado:dt(-90),
+     pags:[{data:dt(-90),valor:2180,forma:'Pix',status:'pago',obs:'',comp:''},{data:dt(-60),valor:2180,forma:'Transferência',status:'pago',obs:'',comp:''},{data:dt(-8),valor:2180,forma:'',status:'nao_pago',obs:'',comp:''},{data:dt(22),valor:2180,forma:'',status:'pendente',obs:'',comp:''}]},
+    {id:'4',nome:'Ana Paula',tel:'11999990004',obs:'',valor:2500,juros:2,parcelas:1,data1:dt(0),totalJuros:2550,valorParcela:2550,criado:dt(-5),
+     pags:[{data:dt(0),valor:2550,forma:'',status:'pendente',obs:'',comp:''}]},
+    {id:'5',nome:'Roberto Lima',tel:'11999990005',obs:'',valor:4000,juros:2,parcelas:2,data1:dt(-35),totalJuros:4160,valorParcela:2080,criado:dt(-35),
+     pags:[{data:dt(-35),valor:2080,forma:'Dinheiro',status:'pago',obs:'',comp:''},{data:dt(-6),valor:2080,forma:'',status:'nao_pago',obs:'',comp:''}]},
+    {id:'6',nome:'Fernanda Costa',tel:'11999990006',obs:'',valor:1500,juros:2,parcelas:3,data1:dt(5),totalJuros:1560,valorParcela:520,criado:dt(-2),
+     pags:[{data:dt(5),valor:520,forma:'',status:'pendente',obs:'',comp:''},{data:dtM(1)+'-05',valor:520,forma:'',status:'pendente',obs:'',comp:''},{data:dtM(2)+'-05',valor:520,forma:'',status:'pendente',obs:'',comp:''}]},
+  ];
+  indicacoes = [{id:'i1',clienteId:'2',clienteNome:'João Santos',indicadoPor:'Maria Silva',obs:'Amigo próximo',criado:dt(-60)},{id:'i2',clienteId:'3',clienteNome:'Carlos Andrade',indicadoPor:'João Santos',obs:'',criado:dt(-90)}];
+  save();
+}
+
+// ── NAV ───────────────────────────────
+function showScreen(id) { document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById('s-'+id).classList.add('active'); }
+function navTo(id) { hist=[id]; showScreen(id); if(id==='home')renderHome(); if(id==='emprestimos')renderEmp(); if(id==='indicacoes')renderIndicacoes(); }
+function go(id) { hist.push(id); showScreen(id); if(id==='detalhe')renderDetalhe(); if(id==='relatorios')renderRel(); if(id==='alertas')renderAlertas(); if(id==='hoje')renderHoje(); if(id==='comprovantes')renderComps(); if(id==='enviar-rel')initEnviarRel(); if(id==='config')loadCfg(); if(id==='novo')initNovo(); if(id==='contatos')renderContatos(); if(id==='autenticacao')renderAutenticacao(); if(id==='empresas')renderEmpresas(); if(id==='saldos')renderSaldos(); }
+function back() { hist.pop(); const p=hist[hist.length-1]||'home'; showScreen(p); if(p==='home')renderHome(); if(p==='emprestimos')renderEmp(); if(p==='detalhe')renderDetalhe(); if(p==='indicacoes')renderIndicacoes(); if(p==='relatorios')renderRel(); if(p==='contatos')renderContatos(); }
+function doLogout() { hist=[]; showScreen('login'); }
+
+// ── PERIODO ───────────────────────────
+function getPeriodoDates(p) {
+  const h=new Date(); h.setHours(0,0,0,0);
+  if(p==='dia') return [h, new Date(h)];
+  if(p==='semana') { const f=new Date(h); f.setDate(f.getDate()+6); return [h,f]; }
+  if(p==='mes') { const f=new Date(h.getFullYear(),h.getMonth()+1,0); return [h,f]; }
+  return [new Date('2000-01-01'), new Date('2099-12-31')];
+}
+function inPeriodo(dateStr, p) {
+  const [ini,fim]=getPeriodoDates(p);
+  const d=new Date(dateStr+'T12:00:00');
+  return d>=ini && d<=fim;
+}
+
+// ── HOME ──────────────────────────────
+function updateKpisPeriodo(p) {
+  const lbls={dia:'Hoje',semana:'Esta semana',mes:'Este mês',total:'Total geral'};
+  document.getElementById('h-periodo-label').textContent='Visão — '+lbls[p];
+  const pends=[];
+  contratos.filter(c=>!isQuit(c)).forEach(c=>(c.pags||[]).forEach(pg=>{if((pg.status==='pendente'||pg.status==='nao_pago')&&inPeriodo(pg.data,p)) pends.push({c,pg});}));
+  const arec=pends.reduce((s,{pg})=>s+parseFloat(pg.valor||0),0);
+  const venc=pends.filter(({pg})=>dias(pg.data)<0).reduce((s,{pg})=>s+parseFloat(pg.valor||0),0);
+  document.getElementById('h-arec-hero').textContent=R(arec);
+  document.getElementById('h-hero-sub').textContent=pends.length+' vencimento'+(pends.length!==1?'s':'')+' no período';
+  document.getElementById('h-ab').textContent=R(arec);
+  document.getElementById('h-venc-val').textContent=R(venc);
+}
+function changePeriod(p, el) {
+  periodoHome=p;
+  document.querySelectorAll('#s-home .period-tabs .period-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  updateKpisPeriodo(p);
+}
+
+// ── BADGE D ───────────────────────────
+function badgeD(d) {
+  if(d<0) return `<span class="badge b-red blink-red">Atrasado ${Math.abs(d)}d</span>`;
+  if(d===0) return `<span class="badge b-red">Vence HOJE</span>`;
+  if(d<=3) return `<span class="badge b-orange">${d}d</span>`;
+  if(d<=7) return `<span class="badge b-gold">${d}d</span>`;
+  return `<span class="badge b-blue">${d}d</span>`;
+}
+
+// ── EMPRÉSTIMOS ───────────────────────
+let empSelecaoAtiva = false;
+let empSelecionados = new Set();
+
+function renderEmp() {
+  let lista=contratos;
+  if(empFiltro==='ativos') lista=contratos.filter(c=>!isQuit(c)&&!isAtras(c));
+  if(empFiltro==='quitados') lista=contratos.filter(c=>isQuit(c));
+  if(empFiltro==='atrasados') lista=contratos.filter(c=>isAtras(c));
+  const el=document.getElementById('list-emp');
+  if(!lista.length){el.innerHTML='<div class="empty"><div class="empty-ico">📋</div><div class="empty-txt">Nenhum contrato</div></div>';return;}
+  el.innerHTML=lista.map(c=>{
+    const quit=isQuit(c), atr=isAtras(c), pv=proxPend(c), dd=pv?dias(pv.data):null;
+    const pg=pgPagos(c), pct=Math.round((pg/c.parcelas)*100);
+    const borderCol=quit?'var(--muted2)':atr?'var(--red)':'var(--accent)';
+    const sel = empSelecionados.has(c.id);
+    const selStyle = sel ? 'border:2px solid var(--red);background:var(--red-dim);' : '';
+    const checkbox = empSelecaoAtiva
+      ? `<div style="width:24px;height:24px;border-radius:50%;border:2px solid ${sel?'var(--red)':'var(--border2)'};background:${sel?'var(--red)':'#fff'};display:flex;align-items:center;justify-content:center;flex-shrink:0;">${sel?'<span style="color:#fff;font-size:.75rem;">✓</span>':''}</div>`
+      : '';
+    const clickFn = empSelecaoAtiva ? `toggleSelecao('${c.id}')` : `abrirDetalhe('${c.id}')`;
+    return `<div class="loan-card" style="border-left:4px solid ${borderCol};${selStyle}" onclick="${clickFn}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.5rem;">
+        <div style="display:flex;gap:.6rem;align-items:flex-start;">${checkbox}
+          <div>
+            <div style="font-size:.95rem;font-weight:800;">${c.nome}</div>
+            ${c.tel?`<div style="font-size:.7rem;color:var(--muted);">${c.tel}</div>`:''}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:1.05rem;font-weight:900;color:var(--accent);">${R(c.totalJuros)}</div>
+          <div style="font-size:.63rem;color:var(--muted);">total c/ juros</div>
+        </div>
+      </div>
+      <div class="loan-meta">
+        <div class="loan-meta-item"><div class="loan-meta-lbl">Capital</div><div class="loan-meta-val">${R(c.valor)}</div></div>
+        <div class="loan-meta-item"><div class="loan-meta-lbl">Juros</div><div class="loan-meta-val">${c.juros}% a.m.</div></div>
+        <div class="loan-meta-item"><div class="loan-meta-lbl">Parcela</div><div class="loan-meta-val">${R(c.valorParcela)}</div></div>
+        <div class="loan-meta-item"><div class="loan-meta-lbl">Próx. venc.</div><div class="loan-meta-val">${pv?fmtD(pv.data):'—'}</div></div>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${quit?'var(--muted2)':atr?'var(--red)':'var(--green)'};">
+      </div></div>
+      <div class="prog-labels"><span>${pg}/${c.parcelas} parcelas</span><span>${pct}%</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:.6rem;">
+        <span class="badge ${quit?'b-muted':atr?'b-red':'b-green'}">${quit?'✅ Quitado':atr?'⚠️ Em atraso':'🟢 Ativo'}</span>
+        ${dd!==null?badgeD(dd):''}
+      </div>
+    </div>`;
+  }).join('');
+  if(empSelecaoAtiva) atualizarContadorSelecao();
+}
+
+function ativarSelecaoMultipla() {
+  empSelecaoAtiva = true;
+  empSelecionados.clear();
+  document.getElementById('emp-topbar-btns-normal').style.display = 'none';
+  document.getElementById('emp-topbar-btns-selecao').style.display = 'flex';
+  renderEmp();
+}
+
+function cancelarSelecao() {
+  empSelecaoAtiva = false;
+  empSelecionados.clear();
+  document.getElementById('emp-topbar-btns-normal').style.display = 'flex';
+  document.getElementById('emp-topbar-btns-selecao').style.display = 'none';
+  document.getElementById('emp-topbar-title').textContent = 'Contratos';
+  renderEmp();
+}
+
+function toggleSelecao(id) {
+  if (empSelecionados.has(id)) empSelecionados.delete(id);
+  else empSelecionados.add(id);
+  renderEmp();
+}
+
+function selecionarTodos() {
+  let lista = contratos;
+  if(empFiltro==='ativos') lista=contratos.filter(c=>!isQuit(c)&&!isAtras(c));
+  if(empFiltro==='quitados') lista=contratos.filter(c=>isQuit(c));
+  if(empFiltro==='atrasados') lista=contratos.filter(c=>isAtras(c));
+  if(empSelecionados.size === lista.length) empSelecionados.clear();
+  else lista.forEach(c => empSelecionados.add(c.id));
+  renderEmp();
+}
+
+function atualizarContadorSelecao() {
+  const n = empSelecionados.size;
+  const title = document.getElementById('emp-topbar-title');
+  if(title) title.textContent = n > 0 ? `${n} selecionado${n>1?'s':''}` : 'Selecione contratos';
+}
+
+function excluirSelecionados() {
+  const n = empSelecionados.size;
+  if (!n) { toast('Nenhum contrato selecionado', 'err'); return; }
+  const nomes = contratos.filter(c => empSelecionados.has(c.id)).map(c => c.nome).join(', ');
+  if (!confirm(`⚠️ Excluir ${n} contrato${n>1?'s':''}?\n\n${nomes}\n\nEsta ação não pode ser desfeita.`)) return;
+  contratos = contratos.filter(c => !empSelecionados.has(c.id));
+  save();
+  cancelarSelecao();
+  toast(`🗑️ ${n} contrato${n>1?'s':'' } excluído${n>1?'s':''}`, '');
+}
+function filterEmp(f,el){empFiltro=f;document.querySelectorAll('#emp-tabs .tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderEmp();}
+
+// ── DETALHE ───────────────────────────
+function abrirDetalhe(id){curId=id;go('detalhe');}
+function renderDetalhe(){
+  const c=contratos.find(x=>x.id===curId); if(!c) return;
+  document.getElementById('d-topbar-nome').textContent=c.nome;
+  document.getElementById('d-avatar').textContent=emoji(c.nome);
+  document.getElementById('d-nome').textContent=c.nome;
+  document.getElementById('d-data-criacao').textContent='Desde '+fmtD(c.criado)+(c.tel?' · '+c.tel:'')+(c.tel2?' / '+c.tel2:'');
+  const quit=isQuit(c), atr=isAtras(c);
+  document.getElementById('d-badge').innerHTML=`<span class="badge ${quit?'b-muted':atr?'b-red':'b-green'}">${quit?'✅ Quitado':atr?'⚠️ Em atraso':'🟢 Ativo'}</span>`;
+  document.getElementById('d-val').textContent=R(c.totalJuros);
+  let rows;
+  if(c.tipo==='compromisso'){
+    const jMens=c.valor*(c.juros/100);
+    const pagsJuro=(c.pags||[]).filter(p=>p.tipoComp==='juro'&&p.status==='pago').length;
+    const capitalPago=(c.pags||[]).some(p=>p.tipoComp==='capital'&&p.status==='pago');
+    rows=[['🤝 Tipo','Compromisso'],['Capital',R(c.valor)],['Juros',c.juros+'% a.m. (só juro)'],['Juro mensal',R(jMens)],['Duração',c.meses+' meses'],['Juros pagos',pagsJuro+'/'+c.meses+' meses'],['Capital quitado',capitalPago?'✅ Sim':'⏳ Não'],['Total c/ juros',R(c.totalJuros)],['Recebido',R(totalRec(c))],['Em aberto',R(c.totalJuros-totalRec(c))]];
+  } else {
+    rows=[['Capital',R(c.valor)],['Juros',c.juros+'% a.m.'],['Parcelas',c.parcelas+' × '+R(c.valorParcela)],['Total c/ juros',R(c.totalJuros)],['Recebido',R(totalRec(c))],['Em aberto',R(c.totalJuros-totalRec(c))]];
+  if(c.nivelIndicacao) rows.push(['Indicação',c.nivelIndicacao]);
+  }
+  document.getElementById('d-summ').innerHTML=rows.map(([l,v])=>`<div class="summ-row"><span class="summ-lbl">${l}</span><span class="summ-val">${v}</span></div>`).join('');
+  const pg=pgPagos(c);
+  const totalPagsLogic = c.tipo==='compromisso' ? c.meses+1 : c.parcelas;
+  const pct=Math.round((pg/totalPagsLogic)*100);
+  document.getElementById('d-parc-title').textContent = c.tipo==='compromisso' ? 'Cronograma Compromisso' : 'Parcelas';
+  document.getElementById('d-prog-wrap').innerHTML=`<div class="card" style="margin-bottom:.8rem;"><div style="display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;margin-bottom:.5rem;"><span>Progresso</span><span class="c-green">${pct}%</span></div><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:var(--green);"></div></div><div class="prog-labels"><span>${pg} pagas</span><span>${c.parcelas-pg} restantes</span></div></div>`;
+  document.getElementById('d-parc-badge').textContent=pg+'/'+c.parcelas;
+  document.getElementById('d-parcelas').innerHTML=(c.pags||[]).map((p,i)=>{
+    const isCapital = p.tipoComp==='capital';
+    const labelParcela = c.tipo==='compromisso' ? (isCapital ? '💰 Capital final' : '🔄 Juro '+(i+1)+'º mês') : (i+1)+'ª parcela';
+    const borderStyle = c.tipo==='compromisso' ? (isCapital ? 'border-left:3px solid var(--green);' : 'border-left:3px solid var(--purple);') : '';
+    const dd=dias(p.data);
+    const pend = p.status==='pendente'||p.status==='nao_pago';
+    const vencido = dd<0 && pend;
+    const hoje_   = dd===0 && pend;
+    const emDia   = dd>0  && pend;
+    // Cor da linha: vermelho=vencido, amarelo=hoje, verde=em dia, cinza=pago
+    let rowBg='', rowBorder='', rowAnim='', badgeClass='b-blue', badgeText='Pendente';
+    if(p.status==='pago'){rowBg='background:var(--green-dim);';rowBorder='border-left:3px solid var(--green);';badgeClass='b-green';badgeText='✅ Pago';}
+    else if(p.status==='nao_pago'&&!pend){badgeClass='b-red';badgeText='❌ Não pago';}
+    else if(vencido){rowBg='background:var(--red-dim);';rowBorder='border-left:3px solid var(--red);border:1.5px solid var(--red);';rowAnim='blink-red';badgeClass='b-red';badgeText='🔴 Vencido';}
+    else if(hoje_){rowBg='background:var(--gold-light);';rowBorder='border:1.5px solid var(--gold);';rowAnim='blink-yellow';badgeClass='b-gold';badgeText='⚠️ Vence hoje';}
+    else if(emDia){rowBg='background:var(--green-dim);';rowBorder='border-left:3px solid var(--green);';badgeClass='b-green-dim';badgeText='🟢 Em dia';}
+    const extraBorder = c.tipo==='compromisso'?borderStyle:'';
+    const btnEstornar = p.status==='pago'
+      ? `<button onclick="estornarPagamento('${c.id}',${i})" style="margin-top:.3rem;background:var(--orange-light);color:var(--orange);border:1px solid var(--orange);border-radius:8px;padding:.25rem .55rem;font-size:.62rem;font-weight:700;cursor:pointer;width:100%;">↩️ Estornar</button>`
+      : '';
+    return `<div class="item-row ${rowAnim}" style="margin-bottom:.45rem;${extraBorder}${rowBg}${rowBorder}">
+      <div class="item-info">
+        <div class="item-name" style="font-size:.8rem;">${labelParcela}${p.forma?' · '+p.forma:''}</div>
+        <div class="item-sub">${fmtD(p.data)}${p.comp?' · 📎 '+p.comp:''}</div>
+        ${btnEstornar}
+      </div>
+      <div class="item-right">
+        <div style="font-weight:800;">${R(p.valor)}</div>
+        <span class="badge ${badgeClass}" style="font-size:.62rem;">${badgeText}</span>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('d-btns').innerHTML=quit
+    ?'<div class="badge b-green" style="width:100%;justify-content:center;padding:.8rem;font-size:.85rem;">✅ Contrato Quitado</div>'
+    :`<button class="btn btn-primary" onclick="abrirPag()">💳 Registrar Pagamento</button>${c.tel?`<button class="btn btn-secondary" style="margin-top:.6rem;" onclick="envWpp('${c.id}')">📱 Cobrar pelo WhatsApp</button>`:''}`;
+}
+function excluirAtual(){
+  const c = contratos.find(x=>x.id===curId); if(!c) return;
+  const recebido = totalRec(c);
+  const capital  = c.valor || 0;
+  const saldoRem = parseFloat((capital - recebido).toFixed(2));
+  const info = document.getElementById('remanescente-info');
+  const wrap = document.getElementById('remanescente-saldo-wrap');
+  if(info){
+    if(saldoRem > 0){
+      info.innerHTML = '<strong>'+c.nome+'</strong><br>Capital emprestado: <strong>'+R(capital)+'</strong><br>Já recebido: <strong style="color:var(--green)">'+R(recebido)+'</strong><br>Saldo em aberto: <strong style="color:var(--red)">'+R(saldoRem)+'</strong><br><br>Existe saldo remanescente. Para onde foi este dinheiro?';
+      if(wrap) wrap.style.display = 'block';
+    } else {
+      info.innerHTML = '<strong>'+c.nome+'</strong><br>Capital: <strong>'+R(capital)+'</strong><br>Contrato quitado — nenhum saldo pendente.<br><br>Deseja excluir este contrato?';
+      if(wrap) wrap.style.display = 'none';
+    }
+  }
+  document.getElementById('modal-remanescente').classList.add('open');
+}
+
+function excluirComDestino(destino){
+  const c = contratos.find(x=>x.id===curId); if(!c) return;
+  const capital  = c.valor || 0;
+  const recebido = totalRec(c);
+  const saldoRem = parseFloat((capital - recebido).toFixed(2));
+  if(destino && saldoRem > 0){
+    saldos[destino] = parseFloat((saldos[destino] + saldoRem).toFixed(2));
+    saldos.movimentos.unshift({
+      data: new Date().toISOString().split('T')[0],
+      tipo: 'entrada-'+destino,
+      valor: saldoRem,
+      desc: 'Saldo remanescente: '+c.nome
+    });
+  }
+  contratos = contratos.filter(x=>x.id!==curId);
+  save();
+  fecharModal('modal-remanescente');
+  back();
+  toast('🗑️ Contrato excluído'+(destino?' · R$ '+saldoRem.toFixed(2).replace('.',',')+' → '+(destino==='giro'?'Giro':'Reserva'):''),'ok');
+}
+
+// ── PAGAMENTO ─────────────────────────
+function abrirPag(){
+  const c=contratos.find(x=>x.id===curId); if(!c) return;
+  const pv=proxPend(c);
+  document.getElementById('pag-cli').innerHTML=`<div class="avatar">${emoji(c.nome)}</div><div><div style="font-weight:800;">${c.nome}</div><div style="font-size:.73rem;color:var(--muted);">Parcela · ${R(pv?.valor||c.valorParcela)}</div></div>`;
+  document.getElementById('pag-data').value=new Date().toISOString().split('T')[0];
+  document.getElementById('pag-valor').value=pv?.valor||c.valorParcela||'';
+  document.getElementById('pag-obs').value='';
+  document.getElementById('pag-fname').textContent='';
+  go('pagamento');
+}
+function confirmarPag(){
+  const c=contratos.find(x=>x.id===curId); if(!c) return;
+  const status=document.getElementById('pag-status').value;
+  const valor=parseFloat(document.getElementById('pag-valor').value)||0;
+  const data=document.getElementById('pag-data').value;
+  const forma=document.getElementById('pag-forma').value;
+  const obs=document.getElementById('pag-obs').value;
+  const f=document.getElementById('pag-file').files[0];
+  const idx=(c.pags||[]).findIndex(p=>p.status==='pendente'||p.status==='nao_pago');
+  if(idx>=0) c.pags[idx]={data,valor,forma,status,obs,comp:f?f.name:''};
+  save();
+  // Voltar para detalhe e atualizar direto
+  hist.pop();
+  showScreen('detalhe');
+  renderDetalhe();
+  renderHome();
+  if(status==='pago' && valor>0){
+    toast('✅ Pagamento confirmado!','ok');
+    setTimeout(function(){ pedirDestinoPagemento(valor, c.nome); }, 600);
+  } else {
+    toast('Registro salvo!','');
+  }
+}
+
+function estornarPagamento(contratoId, pagIdx){
+  const c = contratos.find(x=>x.id===contratoId); if(!c) return;
+  const p = c.pags[pagIdx]; if(!p || p.status!=='pago') return;
+  const valorEstorno = p.valor || 0;
+  const label = c.tipo==='compromisso' ? (p.tipoComp==='capital'?'Capital final':'Juro '+(pagIdx+1)+'º mês') : (pagIdx+1)+'ª parcela';
+  if(!confirm('Estornar '+label+' de '+c.nome+'?\nValor: '+R(valorEstorno)+'\n\nO lançamento voltará para "Pendente".')) return;
+  // Reverter status
+  p.status = 'pendente';
+  p.forma  = '';
+  p.obs    = '';
+  p.comp   = '';
+  p.valorPago = 0;
+  save();
+  renderDetalhe();
+  renderHome();
+  toast('↩️ Pagamento estornado!', '');
+}
+
+// ── NOVO CONTRATO ─────────────────────
+function getJ(){const e=document.getElementById('ns-juros');return e.value==='custom'?parseFloat(document.getElementById('ns-jcst').value)||0:parseFloat(e.value)||0;}
+function nextStep(n){
+  if(n===2){const nome=document.getElementById('f-nome').value.trim();if(!nome){toast('Informe o nome','err');return;}}
+  if(n===3){
+    const v=parseFloat(document.getElementById('ns-valor').value),d1=document.getElementById('ns-data1').value;
+    if(!v||!d1){toast('Preencha valor e data','err');return;}
+    buildS3();
+  }
+  curStep=n; updateSteps();
+}
+function updateSteps(){
+  [1,2,3].forEach(i=>{
+    document.getElementById('sd'+i).className='step-dot'+(i<curStep?' done':i===curStep?' active':'');
+    document.getElementById('sl'+i).className='step-lbl'+(i===curStep?' active':'');
+    document.getElementById('sp'+i).className='step-panel'+(i===curStep?' active':'');
+    if(i<3) document.getElementById('sln'+i).className='step-line'+(i<curStep?' done':'');
+  });
+}
+
+// ── INDICAÇÕES ────────────────────────
+function renderIndicacoes(){
+  document.getElementById('indic-total').textContent=indicacoes.length;
+  const el=document.getElementById('list-indicacoes');
+  if(!indicacoes.length){el.innerHTML='<div class="empty"><div class="empty-ico">⭐</div><div class="empty-txt">Nenhuma indicação registrada</div></div>';return;}
+  const ranking={};
+  indicacoes.forEach(i=>{ranking[i.indicadoPor]=(ranking[i.indicadoPor]||0)+1;});
+  el.innerHTML=indicacoes.map(i=>`<div class="indic-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div style="font-size:.88rem;font-weight:800;">${i.clienteNome}</div>
+        <div style="font-size:.73rem;color:var(--muted);margin-top:.1rem;">Indicado por <strong>${i.indicadoPor}</strong>${i.nivel ? ' &nbsp;<span class="badge b-gold" style="font-size:.6rem;">'+i.nivel+'</span>' : ''}</div>
+        ${i.obs?`<div style="font-size:.72rem;color:var(--muted2);margin-top:.15rem;">${i.obs}</div>`:''}
+      </div>
+      <div style="display:flex;align-items:center;gap:.4rem;">
+        <span class="badge b-gold">⭐ Indicação</span>
+        <button onclick="excluirIndicacao('${i.id}')" style="background:var(--red-dim);color:var(--red);border:1px solid var(--red-light);border-radius:8px;padding:.25rem .5rem;font-size:.68rem;cursor:pointer;">🗑️</button>
+      </div>
+    </div>
+    <div style="font-size:.68rem;color:var(--muted2);margin-top:.4rem;">${fmtD(i.criado)}</div>
+  </div>`).join('');
+}
+function abrirModalIndicacao(){
+  var sel=document.getElementById('indic-cliente');
+  if(sel) sel.innerHTML=contratos.map(function(c){return '<option value="'+c.id+'">'+c.nome+'</option>';}).join('');
+  var elPor=document.getElementById('indic-por'); if(elPor) elPor.value='';
+  var elObs=document.getElementById('indic-obs'); if(elObs) elObs.value='';
+  var nomes=[]; var seen={};
+  indicacoes.forEach(function(i){ if(i.indicadoPor&&!seen[i.indicadoPor]){seen[i.indicadoPor]=1;nomes.push(i.indicadoPor);} });
+  nomes=nomes.slice(0,8);
+  var chips=document.getElementById('indic-chips');
+  if(chips){
+    if(nomes.length){
+      var html='';
+      nomes.forEach(function(n){
+        var safe=n.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+        html+='<button type="button" onclick="usarIndicador(this.dataset.nome)" data-nome="'+safe+'" style="background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:.3rem .75rem;font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap;margin:.15rem;">'+n+'</button>';
+      });
+      chips.innerHTML=html;
+    } else {
+      chips.innerHTML='<span style="font-size:.72rem;color:var(--muted);">Nenhum indicador cadastrado ainda</span>';
+    }
+  }
+  var dl=document.getElementById('indic-por-list');
+  if(dl) dl.innerHTML=nomes.map(function(n){return '<option value="'+n+'">';}).join('');
+  document.getElementById('modal-indic').classList.add('open');
+}
+function usarIndicador(nome){
+  var el=document.getElementById('indic-por');
+  if(el) el.value=nome;
+}
+function salvarIndicacao(){
+  const clienteId=document.getElementById('indic-cliente').value;
+  const clienteNome=document.getElementById('indic-cliente').options[document.getElementById('indic-cliente').selectedIndex]?.text||'';
+  const por=document.getElementById('indic-por').value.trim();
+  const obs=document.getElementById('indic-obs').value.trim();
+  if(!por){toast('Informe quem indicou','err');return;}
+  indicacoes.push({id:Date.now()+'i',clienteId,clienteNome,indicadoPor:por,obs,criado:new Date().toISOString().split('T')[0]});
+  save(); fecharModal('modal-indic'); renderIndicacoes(); toast('✅ Indicação salva!','ok');
+}
+
+function excluirIndicacao(id){
+  if(!confirm('Excluir esta indicação?'))return;
+  indicacoes=indicacoes.filter(i=>i.id!==id);
+  save(); renderIndicacoes(); toast('Indicação excluída','');
+}
+
+// ── ALERTAS ───────────────────────────
+function renderAlertas(){
+  const hoje=[], semana=[], atras=[];
+  contratos.filter(c=>!isQuit(c)).forEach(c=>(c.pags||[]).forEach((p)=>{
+    if(p.status==='pendente'||p.status==='nao_pago'){
+      const d=dias(p.data);
+      if(d===0) hoje.push({c,p,d});
+      else if(d>0&&d<=7) semana.push({c,p,d});
+      else if(d<0) atras.push({c,p,d});
+    }
+  }));
+  const ri=o=>`<div class="item-row ${o.d<=0?'blink-red':''}" style="${o.d<=0?'border-color:var(--red);':''}" onclick="abrirDetalhe('${o.c.id}')">
+    <div class="avatar">${emoji(o.c.nome)}</div>
+    <div class="item-info"><div class="item-name">${o.c.nome}</div><div class="item-sub">${R(o.p.valor)} · ${o.p.data}</div></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.3rem;">${badgeD(o.d)}${o.c.tel?`<button class="btn-icon btn-sm" onclick="event.stopPropagation();envWpp('${o.c.id}')">📱</button>`:''}</div>
+  </div>`;
+  const el=document.getElementById('alertas-list');
+  let lista;
+  if(alertaFiltro==='hoje') lista={t:hoje,a:[]};
+  else if(alertaFiltro==='semana') lista={t:[...hoje,...semana],a:[]};
+  else if(alertaFiltro==='atrasados') lista={t:[],a:atras};
+  else lista={t:[...hoje,...semana],a:atras};
+  let html='';
+  if(lista.t.length){
+    if(hoje.length&&(alertaFiltro==='todos'||alertaFiltro==='hoje'||alertaFiltro==='semana')) html+=`<div class="form-section" style="color:var(--red);">🔴 Hoje (${hoje.length})</div>`+hoje.map(ri).join('');
+    if(semana.length&&(alertaFiltro==='todos'||alertaFiltro==='semana')) html+=`<div class="form-section" style="color:var(--gold);">📅 Esta Semana (${semana.length})</div>`+semana.map(ri).join('');
+  }
+  if(lista.a.length&&(alertaFiltro==='todos'||alertaFiltro==='atrasados')) html+=`<div class="form-section" style="color:var(--red);">⚠️ Atrasados (${atras.length})</div>`+atras.map(ri).join('');
+  if(!html) html='<div class="empty"><div class="empty-ico">🎉</div><div class="empty-txt">Nenhum alerta</div></div>';
+  el.innerHTML=html;
+}
+function filterAlerta(f,el){alertaFiltro=f;document.querySelectorAll('#s-alertas .tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderAlertas();}
+
+// ── HOJE ──────────────────────────────
+function renderHoje(){
+  const pg=document.getElementById('hoje-page');
+  const lista=[];
+  contratos.filter(c=>!isQuit(c)).forEach(c=>(c.pags||[]).forEach(p=>{if((p.status==='pendente'||p.status==='nao_pago')&&dias(p.data)===0) lista.push({c,p});}));
+  if(!lista.length){pg.innerHTML='<div class="empty"><div class="empty-ico">🎉</div><div class="empty-txt">Nenhum vencimento hoje!</div></div>';return;}
+  pg.innerHTML=`<div style="background:var(--red-dim);border:2px solid var(--red);border-radius:var(--radius);padding:1rem;margin-bottom:1rem;">
+    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem;"><span class="pulse-red">🔴</span><span style="font-size:.85rem;font-weight:800;color:var(--red);">${lista.length} cliente${lista.length>1?'s':''} para cobrar hoje</span></div>
+    <div style="font-size:.73rem;color:var(--muted);">Envie a cobrança agora pelo WhatsApp</div>
+  </div>`+
+  lista.map(({c,p})=>`<div class="cobrar-item" style="border:1.5px solid var(--red);border-radius:var(--radius-sm);padding:.9rem;margin-bottom:.65rem;display:flex;align-items:center;gap:.75rem;background:#fff;">
+    <div class="avatar" style="background:var(--red-light);border-color:var(--red);">${emoji(c.nome)}</div>
+    <div style="flex:1;">
+      <div style="font-size:.9rem;font-weight:800;">${c.nome}</div>
+      <div style="font-size:.73rem;color:var(--muted);">${R(p.valor)} · ${p.data}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.4rem;">
+      ${c.tel?`<button onclick="envWpp('${c.id}')" style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;border-radius:8px;padding:.5rem .8rem;font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap;">📱 WhatsApp</button>`:'<span style="font-size:.68rem;color:var(--muted);">Sem tel.</span>'}
+      <button onclick="curId='${c.id}';abrirPag()" style="background:var(--accent-dim);color:var(--accent);border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;font-size:.73rem;font-weight:700;cursor:pointer;">✅ Pago</button>
+    </div>
+  </div>`).join('');
+}
+
+// ── COMPROVANTES ─────────────────────
+function renderComps(){
+  const todos=[];
+  contratos.forEach(c=>(c.pags||[]).forEach((p,i)=>todos.push({nome:c.nome,i,p})));
+  let lista=todos;
+  if(compFiltro==='pagos') lista=todos.filter(t=>t.p.status==='pago');
+  if(compFiltro==='pendentes') lista=todos.filter(t=>t.p.status!=='pago');
+  const el=document.getElementById('comp-list');
+  el.innerHTML=lista.map(({nome,i,p})=>`<div class="item-row" style="margin-bottom:.45rem;">
+    <div class="avatar" style="background:${p.comp?'var(--green-light)':'var(--surface2)'};">${p.comp?'📄':'📭'}</div>
+    <div class="item-info"><div class="item-name">${nome}</div><div class="item-sub">${p.data} · ${p.comp||'Sem comprovante'}</div></div>
+    <span class="badge ${p.status==='pago'?'b-green':p.status==='nao_pago'?'b-red':'b-blue'}">${p.status==='pago'?'Pago':p.status==='nao_pago'?'Não pago':'Pendente'}</span>
+  </div>`).join('')||'<div class="empty"><div class="empty-ico">📎</div><div class="empty-txt">Nenhum aqui</div></div>';
+}
+function filterComp(f,el){compFiltro=f;document.querySelectorAll('#s-comprovantes .tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderComps();}
+
+// ── RELATORIO ─────────────────────────
+function renderRel(){
+  periodoRel=periodoRel||'dia';
+  const [ini,fim]=getPeriodoDates(periodoRel);
+  const lbls={dia:'Hoje',semana:'Esta semana',mes:'Este mês',total:'Total geral'};
+  const total=contratos.reduce((s,c)=>s+c.totalJuros,0);
+  const rec=contratos.reduce((s,c)=>s+totalRec(c),0);
+  const pends=[];
+  contratos.filter(c=>!isQuit(c)).forEach(c=>(c.pags||[]).forEach(p=>{if((p.status==='pendente'||p.status==='nao_pago')&&inPeriodo(p.data,periodoRel)) pends.push({c,p});}));
+  const arec=pends.reduce((s,{p})=>s+parseFloat(p.valor||0),0);
+  const venc=pends.filter(({p})=>dias(p.data)<0).reduce((s,{p})=>s+parseFloat(p.valor||0),0);
+  const mx=Math.max(total,rec,arec,venc,1);
+  const el=document.getElementById('rel-content');
+  el.innerHTML=`<div class="hero-card" style="margin-bottom:1rem;">
+    <div style="font-size:.72rem;opacity:.8;font-weight:700;margin-bottom:.2rem;">📊 ${lbls[periodoRel]}</div>
+    <div style="font-size:1.6rem;font-weight:900;">${R(arec)}</div>
+    <div style="font-size:.75rem;opacity:.8;">a receber no período</div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-ico">📤</div><div class="kpi-lbl">Total emprestado</div><div class="kpi-val c-blue">${R(total)}</div></div>
+    <div class="kpi"><div class="kpi-ico">✅</div><div class="kpi-lbl">Total recebido</div><div class="kpi-val c-green">${R(rec)}</div></div>
+    <div class="kpi"><div class="kpi-ico">⏳</div><div class="kpi-lbl">A receber (período)</div><div class="kpi-val c-gold">${R(arec)}</div></div>
+    <div class="kpi"><div class="kpi-ico">⚠️</div><div class="kpi-lbl">Vencidos período</div><div class="kpi-val c-red">${R(venc)}</div></div>
+  </div>
+  <div class="card" style="margin-bottom:.8rem;">
+    <div class="form-section" style="margin-top:0;">Gráfico</div>
+    <div class="bars-wrap">${[{v:total,c:'#2563eb',l:'Emp.'},{v:rec,c:'#059669',l:'Rec.'},{v:arec,c:'#d97706',l:'A rec.'},{v:venc,c:'#dc2626',l:'Venc.'}].map(b=>`<div class="bar-col"><div class="bar" style="height:${Math.round((b.v/mx)*85)}px;background:${b.c};min-height:4px;"></div><div class="bar-lbl">${b.l}</div></div>`).join('')}</div>
+  </div>
+  <div class="card">
+    <div class="form-section" style="margin-top:0;">Detalhes do Período</div>
+    ${pends.length?pends.map(({c,p})=>`<div class="summ-row"><span class="summ-lbl">${c.nome} · ${p.data}</span><span class="summ-val ${dias(p.data)<0?'c-red':''}">${R(p.valor)}</span></div>`).join(''):'<div style="text-align:center;padding:1rem;font-size:.8rem;color:var(--muted);">Nenhum vencimento no período</div>'}
+  </div>`;
+}
+function changeRelPeriod(p,el){periodoRel=p;document.querySelectorAll('#rel-period-tabs .period-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderRel();}
+
+// ── WHATSAPP ──────────────────────────
+function envWpp(id){
+  const c=contratos.find(x=>x.id===id); if(!c){toast('Sem telefone cadastrado','err');return;}
+  if(!c.tel){toast('Cadastre o telefone do cliente','err');return;}
+  const pv=proxPend(c);
+  const msg=`Olá ${c.nome}! 😊\n\nPassando para lembrar que o seu pagamento vence *hoje, ${pv?.data||new Date().toLocaleDateString('pt-BR')}*.\n\n💰 Valor: *${R(pv?.valor||c.valorParcela)}*\n\nPor favor confirme o pagamento.\n\n_GD Finanças_`;
+  window.open('https://wa.me/55'+c.tel.replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank');
+}
+function initEnviarRel(){
+  const total=contratos.reduce((s,c)=>s+c.totalJuros,0);
+  const rec=contratos.reduce((s,c)=>s+totalRec(c),0);
+  const atras=contratos.filter(c=>isAtras(c));
+  const txt=`📊 GD Finanças — Relatório\n━━━━━━━━━━━━━━━━━\n📤 Total emprestado: ${R(total)}\n✅ Total recebido: ${R(rec)}\n⏳ Saldo em aberto: ${R(total-rec)}\n⚠️ Em atraso: ${atras.length} cliente${atras.length!==1?'s':''}\n📋 Contratos: ${contratos.length} total\n━━━━━━━━━━━━━━━━━\nGerado em ${new Date().toLocaleDateString('pt-BR')}\nGD Finanças — SinvaApp`;
+  document.getElementById('rel-prev').textContent=txt;
+  const cfg=JSON.parse(localStorage.getItem('gdf3_cfg')||'{}');
+  document.getElementById('wpp-num').value=cfg.tel||'';
+}
+function enviarWppRel(){
+  const num=document.getElementById('wpp-num').value.replace(/\D/g,'');
+  if(!num){toast('Informe o número','err');return;}
+  const txt=document.getElementById('rel-prev').textContent;
+  window.open('https://wa.me/55'+num+'?text='+encodeURIComponent(txt),'_blank');
+}
+function compartilharTexto(){
+  const txt=document.getElementById('rel-prev').textContent;
+  if(navigator.share) navigator.share({title:'GD Finanças',text:txt});
+  else{ navigator.clipboard?.writeText(txt); toast('Texto copiado!','ok');}
+}
+function exportCSV(){
+  const rows=[['Nome','Capital','Juros%','Parcelas','Total','Recebido','Status','Telefone']];
+  contratos.forEach(c=>rows.push([c.nome,c.valor,c.juros,c.parcelas,c.totalJuros,totalRec(c).toFixed(2),isQuit(c)?'Quitado':isAtras(c)?'Em atraso':'Ativo',c.tel||'']));
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(rows.map(r=>r.join(',')).join('\n'));
+  a.download='gd-financas.csv'; a.click(); toast('📊 CSV exportado!','ok');
+}
+
+// ── CONFIG ────────────────────────────
+function loadCfg(){
+  const fb=JSON.parse(localStorage.getItem('gdf3_fb')||'{}');
+  ['apikey','proj','auth'].forEach(k=>{const e=document.getElementById('fb-'+k);if(e)e.value=fb[k]||'';});
+  const cfg=JSON.parse(localStorage.getItem('gdf3_cfg')||'{}');
+  if(document.getElementById('cfg-tel'))document.getElementById('cfg-tel').value=cfg.tel||'';
+}
+function salvarFB(){['apikey','proj','auth'].forEach(k=>{const fb=JSON.parse(localStorage.getItem('gdf3_fb')||'{}');fb[k]=document.getElementById('fb-'+k)?.value||'';localStorage.setItem('gdf3_fb',JSON.stringify(fb));});toast('Firebase salvo!','ok');document.getElementById('fb-status').textContent='✅ Salvo!';}
+function salvarCfg(){const cfg={tel:document.getElementById('cfg-tel')?.value||''};localStorage.setItem('gdf3_cfg',JSON.stringify(cfg));toast('✅ Salvo!','ok');}
+
+// ── MODAL ─────────────────────────────
+function fecharModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-over').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+
+// ── TOAST ─────────────────────────────
+function toast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(type?' '+type:'')+' show';setTimeout(()=>t.className='toast'+(type?' '+type:''),3000);}
+
+// ── INIT ──────────────────────────────
+window.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('ns-juros')?.addEventListener('change',function(){document.getElementById('jcw').style.display=this.value==='custom'?'block':'none';});
+});
+</script>
+
+<!-- ═══════ BACKUP & SEGURANÇA ═══════ -->
+<div class="screen" id="s-backup">
+<div class="topbar"><div class="topbar-left"><button class="topbar-back" onclick="back()">←</button><div><div class="topbar-title">🔐 Segurança & Backup</div><div class="topbar-sub">Proteja seus dados</div></div></div></div>
+<div class="page">
+
+  <!-- STATUS BACKUP -->
+  <div id="backup-status-card" style="border-radius:var(--radius);padding:1.1rem;margin-bottom:1rem;border:2px solid var(--green);background:var(--green-dim);">
+    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.4rem;">
+      <span style="font-size:1.2rem;">🛡️</span>
+      <span style="font-size:.85rem;font-weight:800;color:var(--green);">Status do Backup</span>
+    </div>
+    <div id="backup-ultimo" style="font-size:.78rem;color:var(--text2);">Verificando...</div>
+    <div id="backup-contratos-count" style="font-size:.72rem;color:var(--muted);margin-top:.2rem;"></div>
+  </div>
+
+  <!-- EMAIL CONFIG -->
+  <div class="card" style="margin-bottom:.8rem;">
+    <div class="form-section" style="margin-top:0;">📧 E-mail para Backup Diário</div>
+    <div style="font-size:.75rem;color:var(--muted);margin-bottom:.8rem;line-height:1.6;">
+      Todo dia às <strong>23:59</strong> você recebe um resumo completo no e-mail abaixo. Pode trocar quando quiser.
+    </div>
+    <div class="form-group">
+      <label class="form-label">Seu e-mail</label>
+      <input class="form-input" id="bkp-email" type="email" placeholder="seuemail@gmail.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Confirmar e-mail</label>
+      <input class="form-input" id="bkp-email2" type="email" placeholder="confirme o e-mail">
+    </div>
+    <button class="btn btn-primary" onclick="salvarEmailBackup()">💾 Salvar E-mail</button>
+    <div id="email-salvo-msg" style="text-align:center;margin-top:.6rem;font-size:.75rem;color:var(--green);display:none;">✅ E-mail salvo com sucesso!</div>
+  </div>
+
+  <!-- WHATSAPP CONFIG -->
+  <div class="card" style="margin-bottom:.8rem;">
+    <div class="form-section" style="margin-top:0;">📱 WhatsApp para Resumo Diário</div>
+    <div style="font-size:.75rem;color:var(--muted);margin-bottom:.8rem;line-height:1.6;">
+      Receba o fechamento de caixa diário também no seu WhatsApp.
+    </div>
+    <div class="form-group">
+      <label class="form-label">Seu número (com DDD)</label>
+      <input class="form-input" id="bkp-wpp" type="tel" placeholder="(62) 99999-9999">
+    </div>
+    <button class="btn btn-primary" onclick="salvarWppBackup()">💾 Salvar WhatsApp</button>
+  </div>
+
+  <!-- AÇÕES MANUAIS -->
+  <div class="card" style="margin-bottom:.8rem;">
+    <div class="form-section" style="margin-top:0;">⚡ Ações Manuais</div>
+
+    <button class="btn btn-primary" onclick="enviarResumoEmail()" style="margin-bottom:.6rem;">
+      📧 Enviar Resumo por E-mail Agora
+    </button>
+    <button class="btn btn-primary" onclick="enviarResumoWpp()" style="margin-bottom:.6rem;background:linear-gradient(135deg,#22c55e,#16a34a);">
+      📱 Enviar Resumo pelo WhatsApp Agora
+    </button>
+    <button class="btn btn-secondary" onclick="exportarBackupJSON()" style="margin-bottom:.6rem;">
+      💾 Baixar Backup Completo (JSON)
+    </button>
+    <button class="btn btn-secondary" onclick="exportarCSVBackup()">
+      📊 Baixar Planilha CSV
+    </button>
+  </div>
+
+  <!-- RESTAURAR -->
+  <div class="card" style="margin-bottom:.8rem;">
+    <div class="form-section" style="margin-top:0;">🔄 Restaurar Backup</div>
+    <div style="font-size:.75rem;color:var(--muted);margin-bottom:.7rem;line-height:1.6;">
+      Selecione um arquivo JSON de backup salvo anteriormente para restaurar seus dados.
+    </div>
+    <div class="upload-area" onclick="document.getElementById('restore-file').click()">
+      <div style="font-size:1.3rem;margin-bottom:.3rem;">📂</div>
+      <div style="font-size:.8rem;color:var(--muted);">Toque para selecionar o arquivo JSON</div>
+      <div id="restore-fname" style="margin-top:.4rem;font-size:.75rem;color:var(--green);font-weight:700;"></div>
+    </div>
+    <input type="file" id="restore-file" accept=".json" style="display:none" onchange="lerArquivoRestore(this)">
+    <button class="btn btn-secondary" id="btn-restaurar" onclick="restaurarBackup()" style="margin-top:.7rem;display:none;border-color:var(--orange);color:var(--orange);">
+      ⚠️ Restaurar Dados (substituirá tudo)
+    </button>
+  </div>
+
+  <!-- FIREBASE -->
+  <div class="card" style="margin-bottom:.8rem;background:var(--accent-dim);border-color:var(--accent);">
+    <div class="form-section" style="margin-top:0;color:var(--accent);">☁️ Backup em Nuvem (Firebase)</div>
+    <div style="font-size:.75rem;color:var(--text2);margin-bottom:.8rem;line-height:1.6;">
+      Configure o Firebase para salvar em tempo real na nuvem. É a proteção mais completa — seus dados ficam seguros mesmo se o celular quebrar ou for roubado.
+    </div>
+    <div class="form-group"><label class="form-label">API Key</label><input class="form-input" id="bfb-apikey" placeholder="AIzaSy..." style="background:#fff;"></div>
+    <div class="form-group"><label class="form-label">Project ID</label><input class="form-input" id="bfb-proj" placeholder="meu-projeto" style="background:#fff;"></div>
+    <div class="form-group"><label class="form-label">Auth Domain</label><input class="form-input" id="bfb-auth" placeholder="projeto.firebaseapp.com" style="background:#fff;"></div>
+    <button class="btn btn-primary" onclick="salvarFirebaseBackup()">☁️ Conectar Firebase</button>
+    <div id="fb-bkp-status" style="text-align:center;margin-top:.6rem;font-size:.75rem;color:var(--muted);"></div>
+  </div>
+
+  <!-- INFO SEGURANÇA -->
+  <div class="card" style="background:var(--gold-light);border-color:var(--gold);">
+    <div style="font-size:.78rem;font-weight:800;color:var(--gold);margin-bottom:.5rem;">💡 Dicas de Segurança</div>
+    <div style="font-size:.73rem;color:var(--text2);line-height:1.8;">
+      🔹 Faça backup manual toda semana<br>
+      🔹 Configure o Firebase para proteção máxima<br>
+      🔹 Não use modo anônimo/privado no navegador<br>
+      🔹 Se trocar de celular, exporte o JSON antes<br>
+      🔹 O resumo diário no e-mail serve como histórico<br>
+      🔹 Guarde o arquivo JSON em um lugar seguro
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:1rem;font-size:.63rem;color:var(--muted2);">
+    GD Finanças v4.0 · <strong style="color:var(--accent);">SinvaApp</strong>
+  </div>
+</div>
+</div>
+
+<!-- BACKUP SCREEN -->
+<div class="screen" id="s-backup">
+<div class="topbar"><div class="topbar-left"><button class="topbar-back" onclick="back()">←</button><div><div class="topbar-title">🔐 Segurança e Backup</div></div></div></div>
+<div class="page">
+
+  <div id="bkp-status-card" style="background:var(--green-dim);border:2px solid var(--green);border-radius:var(--radius);padding:1rem;margin-bottom:1rem;">
+    <div style="font-size:.82rem;font-weight:800;color:var(--green);margin-bottom:.3rem;">🛡️ Status do Backup</div>
+    <div id="bkp-ultimo" style="font-size:.76rem;color:var(--text2);">Nenhum backup realizado ainda</div>
+    <div id="bkp-count" style="font-size:.7rem;color:var(--muted);margin-top:.2rem;"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:.8rem;">
+    <div class="form-section" style="margin-top:0;">📧 E-mail para Resumo Diário</div>
+    <div style="font-size:.74rem;color:var(--muted);margin-bottom:.7rem;line-height:1.6;">
+      Configure seu e-mail abaixo. Pode trocar quando quiser. Todo dia ao abrir o app após as 23h, ele lembrará você de enviar o fechamento de caixa.
+    </div>
+    <div class="form-group"><label class="form-label">Seu e-mail</label><input class="form-input" id="bkp-email" type="email" placeholder="seuemail@gmail.com"></div>
+    <div class="form-group"><label class="form-label">Confirmar e-mail</label><input class="form-input" id="bkp-email2" type="email" placeholder="repita o e-mail"></div>
+    <button class="btn btn-primary" onclick="salvarEmailBkp()">💾 Salvar E-mail</button>
+    <div id="msg-email-ok" style="display:none;text-align:center;margin-top:.5rem;font-size:.75rem;color:var(--green);font-weight:700;">✅ E-mail salvo com sucesso!</div>
+  </div>
+
+  <div class="card" style="margin-bottom:.8rem;">
+    <div class="form-section" style="margin-top:0;">📱 WhatsApp para Resumo Diário</div>
+    <div class="form-group"><label class="form-label">Seu número (com DDD)</label><input class="form-input" id="bkp-wpp" type="tel" placeholder="(62) 99999-9999"></div>
+    <button class="btn btn-primary" onclick="salvarWppBkp()">💾 Salvar WhatsApp</button>
+  </div>
+
+  <div class="card" style="margin-bottom:.8rem;">
+    <div class="form-section" style="margin-top:0;">⚡ Enviar Agora</div>
+    <button class="btn btn-primary" onclick="enviarEmailBkp()" style="margin-bottom:.6rem;">📧 Enviar Fechamento por E-mail</button>
+    <button class="btn btn-green" onclick="enviarWppBkp()" style="margin-bottom:.6rem;">📱 Enviar Fechamento pelo WhatsApp</button>
+    <button class="btn btn-secondary" onclick="baixarJSON()" style="margin-bottom:.6rem;">💾 Baixar Backup JSON</button>
+    <button class="btn btn-secondary" onclick="baixarCSVBkp()">📊 Baixar Planilha CSV</button>
+  </div>
+
+  <div class="card" style="margin-bottom:.8rem;">
+    <div class="form-section" style="margin-top:0;">🔄 Restaurar Backup</div>
+    <div style="font-size:.74rem;color:var(--muted);margin-bottom:.7rem;line-height:1.6;">
+      Selecione um arquivo JSON salvo anteriormente para restaurar todos os seus dados.
+    </div>
+    <div class="upload-area" onclick="document.getElementById('restore-file').click()">
+      <div style="font-size:1.3rem;margin-bottom:.3rem;">📂</div>
+      <div style="font-size:.78rem;color:var(--muted);">Toque para selecionar o arquivo .json</div>
+      <div id="restore-fname" style="margin-top:.4rem;font-size:.74rem;color:var(--green);font-weight:700;"></div>
+    </div>
+    <input type="file" id="restore-file" accept=".json" style="display:none" onchange="lerRestore(this)">
+    <button class="btn btn-secondary" id="btn-restaurar" onclick="restaurar()" style="margin-top:.7rem;display:none;border-color:var(--orange);color:var(--orange);">
+      ⚠️ Restaurar (substituirá tudo)
+    </button>
+  </div>
+
+  <div class="card" style="margin-bottom:.8rem;background:var(--accent-dim);border-color:var(--accent);">
+    <div class="form-section" style="margin-top:0;color:var(--accent);">☁️ Nuvem (Firebase)</div>
+    <div style="font-size:.74rem;color:var(--text2);margin-bottom:.7rem;line-height:1.6;">
+      Proteção máxima: seus dados ficam salvos na nuvem em tempo real. Se trocar de celular, os dados continuam lá.
+    </div>
+    <div class="form-group"><label class="form-label">API Key</label><input class="form-input" id="bfb-key" placeholder="AIzaSy..." style="background:#fff;"></div>
+    <div class="form-group"><label class="form-label">Project ID</label><input class="form-input" id="bfb-proj2" placeholder="meu-projeto" style="background:#fff;"></div>
+    <button class="btn btn-primary" onclick="salvarFBBkp()">☁️ Salvar Configuração Firebase</button>
+    <div id="fb-bkp-ok" style="text-align:center;margin-top:.5rem;font-size:.74rem;color:var(--muted);"></div>
+  </div>
+
+  <div class="card" style="background:var(--gold-light);border-color:var(--gold);margin-bottom:1rem;">
+    <div style="font-size:.78rem;font-weight:800;color:var(--gold);margin-bottom:.4rem;">💡 Dicas de Segurança</div>
+    <div style="font-size:.72rem;color:var(--text2);line-height:1.9;">
+      🔹 Faça backup manual toda semana<br>
+      🔹 Configure o Firebase para proteção máxima<br>
+      🔹 Não use modo anônimo/privado no navegador<br>
+      🔹 Se trocar de celular, exporte o JSON antes<br>
+      🔹 Guarde os arquivos JSON em lugar seguro<br>
+      🔹 O resumo diário serve como histórico
+    </div>
+  </div>
+
+  <div style="text-align:center;font-size:.63rem;color:var(--muted2);">GD Finanças v4.0 · <strong style="color:var(--accent);">SinvaApp</strong></div>
+</div>
+</div>
+
+<script>
+
+// GD FINANÇAS v5 — MÓDULO PRINCIPAL (script único limpo)
+
+
+const fmtD = d => {
+  if (!d) return '—';
+  if (d.includes('/')) return d;
+  const p = d.split('-');
+  return p[2] + '/' + p[1] + '/' + p[0];
+};
+
+// Regra: até vencimento = taxa contratada | após 2 dias = 20%
+function taxaEfetiva(dataVenc, taxaContratada) {
+  const d = dias(dataVenc);
+  return d <= -2 ? 20 : taxaContratada;
+}
+
+let tipoContrato = 'parcelado';
+
+function setTipoContrato(tipo) {
+  tipoContrato = tipo;
+  const pBtn = document.getElementById('tipo-parcelado-btn');
+  const cBtn = document.getElementById('tipo-compromisso-btn');
+  const wParc = document.getElementById('wrap-parcelas');
+  const wMeses = document.getElementById('wrap-meses');
+  const lblD1 = document.getElementById('lbl-data1');
+  if (!pBtn) return;
+  if (tipo === 'parcelado') {
+    pBtn.style.cssText = 'border:2px solid var(--accent);background:var(--accent-dim);border-radius:var(--radius-sm);padding:.8rem;text-align:center;cursor:pointer;';
+    pBtn.querySelector('div:nth-child(2)').style.color = 'var(--accent)';
+    cBtn.style.cssText = 'border:2px solid var(--border);background:var(--surface2);border-radius:var(--radius-sm);padding:.8rem;text-align:center;cursor:pointer;';
+    cBtn.querySelector('div:nth-child(2)').style.color = 'var(--muted)';
+    if (wParc) wParc.style.display = '';
+    if (wMeses) wMeses.style.display = 'none';
+    if (lblD1) lblD1.textContent = 'Data da 1ª parcela *';
+  } else {
+    cBtn.style.cssText = 'border:2px solid var(--purple);background:var(--purple-light);border-radius:var(--radius-sm);padding:.8rem;text-align:center;cursor:pointer;';
+    cBtn.querySelector('div:nth-child(2)').style.color = 'var(--purple)';
+    pBtn.style.cssText = 'border:2px solid var(--border);background:var(--surface2);border-radius:var(--radius-sm);padding:.8rem;text-align:center;cursor:pointer;';
+    pBtn.querySelector('div:nth-child(2)').style.color = 'var(--muted)';
+    if (wParc) wParc.style.display = 'none';
+    if (wMeses) wMeses.style.display = '';
+    if (lblD1) lblD1.textContent = 'Data do 1º pagamento de juro *';
+  }
+  calcPrev();
+}
+
+function calcPrev() {
+  const v  = parseFloat(document.getElementById('ns-valor')?.value) || 0;
+  const j  = getJ();
+  const d1 = document.getElementById('ns-data1')?.value;
+  const box = document.getElementById('calc-prev-box');
+  if (!v || !d1) { if (box) box.style.display = 'none'; return; }
+  if (box) box.style.display = 'block';
+  const rows = document.getElementById('calc-prev-rows');
+  if (!rows) return;
+  if (tipoContrato === 'parcelado') {
+    const np = parseInt(document.getElementById('ns-parc')?.value) || 1;
+    const tot = v * (1 + j / 100), vp = tot / np;
+    rows.innerHTML = [['Total com juros', R(tot)], ['Valor de cada parcela', R(vp)]]
+      .map(([l, val]) => `<div class="summ-row"><span class="summ-lbl">${l}</span><span style="font-weight:800;color:var(--accent);">${val}</span></div>`).join('');
+  } else {
+    const nm = parseInt(document.getElementById('ns-meses')?.value) || 1;
+    const jM = v * j / 100;
+    rows.innerHTML = [['Capital', R(v)], [`Juro mensal (${j}%)`, R(jM)], ['Duração', `${nm} meses`], ['Total a receber', R(v + jM * nm)]]
+      .map(([l, val]) => `<div class="summ-row"><span class="summ-lbl">${l}</span><span style="font-weight:800;color:var(--purple);">${val}</span></div>`).join('');
+  }
+}
+
+function buildS3() {
+  const nome = document.getElementById('f-nome')?.value.trim() || '';
+  const v    = parseFloat(document.getElementById('ns-valor')?.value) || 0;
+  const j    = getJ();
+  const d1   = document.getElementById('ns-data1')?.value || '';
+  const s3n  = document.getElementById('s3-nome');
+  if (s3n) s3n.textContent = nome;
+  if (tipoContrato === 'parcelado') {
+    const np = parseInt(document.getElementById('ns-parc')?.value) || 1;
+    const tot = v * (1 + j / 100), vp = tot / np;
+    const datas = Array.from({ length: np }, (_, i) => {
+      const d = new Date(d1 + 'T12:00:00'); d.setMonth(d.getMonth() + i);
+      return d.toISOString().split('T')[0];
+    });
+    const r3 = document.getElementById('s3-rows');
+    if (r3) r3.innerHTML = [['Capital', R(v)], ['Juros', j + '% a.m.'], ['Parcelas', `${np} × ${R(vp)}`], ['Total com juros', R(tot)], ['1ª parcela', fmtD(d1)], ['Última', fmtD(datas[np - 1])]]
+      .map(([l, val]) => `<div class="summ-row"><span class="summ-lbl">${l}</span><span class="summ-val">${val}</span></div>`).join('');
+    const p3 = document.getElementById('s3-parc');
+    if (p3) p3.innerHTML = '<div class="form-section">Cronograma de Parcelas</div>' +
+      datas.map((d, i) => `<div class="item-row" style="margin-bottom:.4rem;">
+        <div class="item-info"><div class="item-name" style="font-size:.78rem;">${i + 1}ª parcela</div></div>
+        <div class="item-right"><div style="font-size:.82rem;font-weight:700;">${R(vp)}</div><div style="font-size:.68rem;color:var(--muted);">${fmtD(d)}</div></div>
+      </div>`).join('');
+  } else {
+    const nm = parseInt(document.getElementById('ns-meses')?.value) || 1;
+    const jM = v * j / 100;
+    const datas = Array.from({ length: nm }, (_, i) => {
+      const d = new Date(d1 + 'T12:00:00'); d.setMonth(d.getMonth() + i);
+      return d.toISOString().split('T')[0];
+    });
+    const r3 = document.getElementById('s3-rows');
+    if (r3) r3.innerHTML = [['Capital', R(v)], ['Juros', j + '% a.m. (só juro)'], ['Duração', `${nm} meses`], ['Juro mensal', R(jM)], ['Total juros', R(jM * nm)], ['Capital no final', fmtD(datas[nm - 1])], ['Total a receber', R(v + jM * nm)]]
+      .map(([l, val]) => `<div class="summ-row"><span class="summ-lbl">${l}</span><span class="summ-val">${val}</span></div>`).join('');
+    const p3 = document.getElementById('s3-parc');
+    if (p3) p3.innerHTML = '<div class="form-section">Cronograma de Compromisso</div>' +
+      datas.map((d, i) => `<div class="item-row" style="margin-bottom:.4rem;border-left:3px solid var(--purple);">
+        <div class="item-info"><div class="item-name" style="font-size:.78rem;">🔄 Juro ${i + 1}º mês</div></div>
+        <div class="item-right"><div style="font-size:.82rem;font-weight:700;color:var(--purple);">${R(jM)}</div><div style="font-size:.68rem;color:var(--muted);">${fmtD(d)}</div></div>
+      </div>`).join('') +
+      `<div class="item-row" style="margin-bottom:.4rem;border-left:3px solid var(--green);background:var(--green-dim);">
+        <div class="item-info"><div class="item-name" style="font-size:.78rem;">💰 Capital final (${nm}º mês)</div></div>
+        <div class="item-right"><div style="font-size:.82rem;font-weight:700;color:var(--green);">${R(v)}</div><div style="font-size:.68rem;color:var(--muted);">${fmtD(datas[nm - 1])}</div></div>
+      </div>`;
+  }
+}
+
+function salvarContrato() {
+  const nome = document.getElementById('f-nome')?.value.trim() || '';
+  const tel  = document.getElementById('f-tel')?.value.trim()  || '';
+  const cpf  = document.getElementById('f-cpf')?.value.trim()  || '';
+  const rg   = document.getElementById('f-rg')?.value.trim()   || '';
+  const end  = document.getElementById('f-end')?.value.trim()  || '';
+  const cidade = document.getElementById('f-cidade')?.value.trim() || '';
+  const cep  = document.getElementById('f-cep')?.value.trim()  || '';
+  const obs  = document.getElementById('f-obs')?.value.trim()  || '';
+  const indicadorId    = document.getElementById('f-indicador')?.value || '';
+  const nivelIndicacao = document.getElementById('f-nivel-indicacao')?.value || '';
+  const v  = parseFloat(document.getElementById('ns-valor')?.value) || 0;
+  const j  = getJ();
+  const d1 = document.getElementById('ns-data1')?.value || '';
+  if (!nome) { toast('Informe o nome', 'err'); return; }
+  if (!v)    { toast('Informe o valor', 'err'); return; }
+  if (!d1)   { toast('Informe a data', 'err'); return; }
+  const hoje = new Date().toISOString().split('T')[0];
+  let c;
+  if (tipoContrato === 'parcelado') {
+    const np  = parseInt(document.getElementById('ns-parc')?.value) || 1;
+    const tot = v * (1 + j / 100), vp = tot / np;
+    const datas = Array.from({ length: np }, (_, i) => {
+      const d = new Date(d1 + 'T12:00:00'); d.setMonth(d.getMonth() + i);
+      return d.toISOString().split('T')[0];
+    });
+    c = { id: Date.now().toString(), tipo: 'parcelado', nome, tel, tel2, cpf, rg, end, cidade, cep, obs, indicadorId,
+          valor: v, juros: j, parcelas: np, data1: d1, totalJuros: tot, valorParcela: vp,
+          capitalAtual: v, criado: hoje,
+          pags: datas.map(d => ({ data: d, valor: vp, forma: '', status: 'pendente', obs: '', comp: '' })) };
+  } else {
+    const nm  = parseInt(document.getElementById('ns-meses')?.value) || 1;
+    const jM  = v * j / 100;
+    const tot = v + jM * nm;
+    const datas = Array.from({ length: nm }, (_, i) => {
+      const d = new Date(d1 + 'T12:00:00'); d.setMonth(d.getMonth() + i);
+      return d.toISOString().split('T')[0];
+    });
+    const pags = datas.map(d => ({ data: d, valor: jM, forma: '', status: 'pendente', obs: '', comp: '', tipoComp: 'juro' }));
+    pags.push({ data: datas[nm - 1], valor: v, forma: '', status: 'pendente', obs: '', comp: '', tipoComp: 'capital' });
+    c = { id: Date.now().toString(), tipo: 'compromisso', nome, tel, tel2, cpf, rg, end, cidade, cep, obs, indicadorId,
+          valor: v, juros: j, meses: nm, data1: d1, totalJuros: tot, valorParcela: jM,
+          parcelas: nm + 1, capitalAtual: v, criado: hoje, pags };
+  }
+  if (indicadorId) {
+    const ind = contratos.find(x => x.id === indicadorId);
+    if (ind) indicacoes.push({ id: Date.now() + 'i', clienteId: c.id, clienteNome: nome, indicadoPor: ind.nome, nivel: nivelIndicacao, obs: '', criado: hoje });
+  }
+  contratos.unshift(c); save(); curId = c.id;
+  toast('✅ Contrato salvo!', 'ok'); go('detalhe');
+}
+
+function initNovo() {
+  tipoContrato = 'parcelado';
+  curStep = 1;
+  ['f-nome','f-tel','f-tel2','f-cpf','f-rg','f-end','f-cidade','f-cep','f-obs','f-nivel-indicacao'].forEach(id => {
+    const e = document.getElementById(id); if (e) e.value = '';
+  });
+  const juros = document.getElementById('ns-juros'); if (juros) juros.value = '2';
+  const parc  = document.getElementById('ns-parc');  if (parc)  parc.value  = '5';
+  const data1 = document.getElementById('ns-data1'); if (data1) data1.value = new Date().toISOString().split('T')[0];
+  const jcw   = document.getElementById('jcw');      if (jcw)   jcw.style.display = 'none';
+  const cpb   = document.getElementById('calc-prev-box'); if (cpb) cpb.style.display = 'none';
+  const sel   = document.getElementById('f-indicador');
+  if (sel) sel.innerHTML = '<option value="">— Nenhum —</option>' +
+    contratos.filter(c => !isQuit(c)).map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+  updateSteps();
+  setTimeout(() => setTipoContrato('parcelado'), 50);
+}
+
+function doLogin() {
+  const email = document.getElementById('l-email')?.value || '';
+  const senha = document.getElementById('l-senha')?.value || '';
+  if (!email) { toast('Preencha os dados', 'err'); return; }
+  const cfg = JSON.parse(localStorage.getItem('gdf4_auth') || '{}');
+  const senhaCorreta = cfg.senha || '123456';
+  if (senha && senha !== senhaCorreta) { toast('Senha incorreta', 'err'); return; }
+  hist = ['home']; showScreen('home'); renderHome();
+}
+
+function renderHome() {
+  const d = new Date();
+  document.getElementById('home-date').textContent = d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  const total = contratos.reduce((s,c) => s + parseFloat(c.totalJuros||0), 0);
+  const rec   = contratos.reduce((s,c) => s + totalRec(c), 0);
+  document.getElementById('h-emp').textContent = R(total);
+  document.getElementById('h-rec').textContent = R(rec);
+  updateKpisPeriodo(periodoHome);
+  // COBRAR HOJE
+  const hoje = contratos.filter(c => !isQuit(c) && (c.pags||[]).some(p => (p.status==='pendente'||p.status==='nao_pago') && dias(p.data)===0));
+  const btnHoje = document.getElementById('btn-hoje-top');
+  if (btnHoje) btnHoje.style.display = hoje.length ? 'flex' : 'none';
+  const chEl = document.getElementById('cobrar-hoje-home');
+  if (chEl) {
+    if (hoje.length) {
+      chEl.innerHTML = `<div class="cobrar-card"><div class="cobrar-header"><span class="pulse-red">🔴</span><span class="cobrar-title">COBRAR HOJE — ${hoje.length} cliente${hoje.length>1?'s':''}</span></div>` +
+        hoje.map(c => { const pv=proxPend(c); return `<div class="cobrar-item"><div class="avatar" style="background:var(--red-light);border-color:var(--red);">${emoji(c.nome)}</div><div style="flex:1;"><div style="font-size:.85rem;font-weight:800;">${c.nome}</div><div style="font-size:.72rem;color:var(--muted);">${R(pv?.valor||0)}</div></div><button onclick="envWpp('${c.id}')" style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;border-radius:8px;padding:.45rem .7rem;font-size:.75rem;font-weight:700;cursor:pointer;">📱 WhatsApp</button></div>`; }).join('') + '</div>';
+    } else chEl.innerHTML = '';
+  }
+  // STATUS TABLE
+  renderStatusTable();
+  // PRÓXIMOS VENCIMENTOS
+  const prox = contratos.filter(c => !isQuit(c)).map(c => { const p=proxPend(c); return p?{c,p,d:dias(p.data)}:null; }).filter(Boolean).sort((a,b)=>a.d-b.d);
+  document.getElementById('h-prox').innerHTML = prox.slice(0,4).map(({c,p,d:dd}) => {
+    const vencido = dd<0, hoje_ = dd===0;
+    return `<div class="item-row ${vencido||hoje_?'blink-red':''}" style="${vencido?'border-color:var(--red);':''}" onclick="abrirDetalhe('${c.id}')">
+      <div class="avatar">${emoji(c.nome)}</div>
+      <div class="item-info"><div class="item-name">${c.nome}</div><div class="item-sub">${R(p.valor)} · ${fmtD(p.data)}</div></div>
+      ${badgeD(dd)}
+    </div>`;
+  }).join('') || '<div class="empty"><div class="empty-ico">🎉</div><div class="empty-txt">Nenhum vencimento pendente</div></div>';
+  // FILTROS (se ativos)
+  aplicarFiltroHome();
+  if(typeof atualizarSaldosHome === 'function') atualizarSaldosHome();
+}
+
+let filtroHomeAtivo = false;
+
+function aplicarFiltroHome() {
+  const nome    = (document.getElementById('h-busca-nome')?.value || '').toLowerCase().trim();
+  const mes     = document.getElementById('h-busca-mes')?.value   || '';
+  const dataesp = document.getElementById('h-busca-data')?.value  || '';
+  const ordem   = document.getElementById('h-ordem')?.value       || 'recente';
+  filtroHomeAtivo = !!(nome || mes || dataesp);
+  const hdr = document.getElementById('h-filtro-resultados');
+  let lista = [...contratos];
+  if (nome)    lista = lista.filter(c => c.nome.toLowerCase().includes(nome));
+  if (mes)     lista = lista.filter(c => c.criado && c.criado.startsWith(mes));
+  if (dataesp) lista = lista.filter(c => (c.pags||[]).some(p => p.data === dataesp));
+  if (ordem === 'maior')  lista.sort((a,b) => b.valor - a.valor);
+  else if (ordem === 'menor') lista.sort((a,b) => a.valor - b.valor);
+  else if (ordem === 'venc') lista.sort((a,b) => { const pa=proxPend(a),pb=proxPend(b); if(!pa)return 1; if(!pb)return -1; return pa.data.localeCompare(pb.data); });
+  else lista.sort((a,b) => Number(b.id) - Number(a.id));
+  if (hdr) hdr.style.display = filtroHomeAtivo ? 'block' : 'none';
+  const el = document.getElementById('h-lista-filtro');
+  if (!el) return;
+  if (!filtroHomeAtivo) { el.innerHTML = ''; return; }
+  if (!lista.length) { el.innerHTML = '<div class="empty"><div class="empty-ico">🔍</div><div class="empty-txt">Nenhum resultado</div></div>'; return; }
+  el.innerHTML = lista.map(c => {
+    const atr=isAtras(c), quit=isQuit(c), pv=proxPend(c);
+    const pct = Math.round((pgPagos(c)/Math.max(c.parcelas,1))*100);
+    return `<div class="item-row ${atr&&!quit?'blink-red':''}" style="${atr&&!quit?'border-color:var(--red);':''}" onclick="abrirDetalhe('${c.id}')">
+      <div class="avatar">${emoji(c.nome)}</div>
+      <div class="item-info">
+        <div class="item-name">${c.nome}</div>
+        <div class="item-sub">${R(c.valor)} · ${c.juros}% · ${c.tipo==='compromisso'?'Compromisso':'Parcelado'}</div>
+        <div style="margin-top:.3rem;height:4px;background:var(--surface3);border-radius:99px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:${quit?'var(--muted2)':atr?'var(--red)':'var(--green)'};border-radius:99px;"></div></div>
+      </div>
+      <div class="item-right">
+        <span class="badge ${quit?'b-muted':atr?'b-red':'b-green'}">${quit?'Quitado':atr?'Atraso':'Ativo'}</span>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:.3rem;">${pv?fmtD(pv.data):'—'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function limparFiltros() {
+  ['h-busca-nome','h-busca-mes','h-busca-data'].forEach(id => { const e=document.getElementById(id); if(e) e.value=''; });
+  const ord=document.getElementById('h-ordem'); if(ord) ord.value='recente';
+  aplicarFiltroHome();
+}
+
+function renderStatusTable() {
+  const el = document.getElementById('h-status-table'); if (!el) return;
+  const ativos = contratos.filter(c => !isQuit(c));
+  if (!ativos.length) { el.innerHTML=''; return; }
+  const hoje_list=[], venc_list=[], emdia_list=[];
+  ativos.forEach(c => {
+    const pv = proxPend(c); if (!pv) return;
+    const d = dias(pv.data);
+    const taxa = taxaEfetiva(pv.data, c.juros);
+    const entry = {c, pv, d, taxa};
+    if (d < 0)      venc_list.push(entry);
+    else if (d===0) hoje_list.push(entry);
+    else            emdia_list.push(entry);
+  });
+  let out = '';
+  // Cards resumo
+  out += '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.7rem;">'
+    +'<div style="background:var(--green-dim);border:1.5px solid var(--green);border-radius:var(--radius-sm);padding:.65rem;text-align:center;">'
+      +'<div style="font-size:1.3rem;font-weight:900;color:var(--green);">'+emdia_list.length+'</div>'
+      +'<div style="font-size:.65rem;font-weight:700;color:var(--green);">🟢 Em Dia</div></div>'
+    +'<div style="background:var(--gold-light);border:1.5px solid var(--gold);border-radius:var(--radius-sm);padding:.65rem;text-align:center;">'
+      +'<div style="font-size:1.3rem;font-weight:900;color:var(--gold);">'+hoje_list.length+'</div>'
+      +'<div style="font-size:.65rem;font-weight:700;color:var(--gold);">🟡 Vence Hoje</div></div>'
+    +'<div style="background:var(--red-dim);border:1.5px solid var(--red);border-radius:var(--radius-sm);padding:.65rem;text-align:center;">'
+      +'<div style="font-size:1.3rem;font-weight:900;color:var(--red);">'+venc_list.length+'</div>'
+      +'<div style="font-size:.65rem;font-weight:700;color:var(--red);">🔴 Atrasado</div></div>'
+  +'</div>';
+  // Banner ATENÇÃO piscando amarelo
+  if (hoje_list.length) {
+    out += '<div class="blink-yellow" style="border:2px solid var(--gold);border-radius:var(--radius-sm);padding:.7rem .9rem;margin-bottom:.6rem;display:flex;align-items:center;gap:.6rem;">'
+      +'<span style="font-size:1.3rem;">⚠️</span>'
+      +'<div><div style="font-size:.82rem;font-weight:900;color:var(--gold);">ATENÇÃO: Recebimento hoje!</div>'
+      +'<div style="font-size:.7rem;color:var(--gold);">'+hoje_list.length+' cliente'+( hoje_list.length>1?'s':'')+' vencem hoje</div></div></div>';
+  }
+  // Tabela com todos os urgentes (hoje + vencidos) e em dia
+  const todos = [...venc_list, ...hoje_list, ...emdia_list];
+  if (todos.length) {
+    out += '<div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;">'
+      +'<table style="width:100%;border-collapse:collapse;font-size:.75rem;">'
+      +'<thead><tr style="background:var(--surface2);">'
+      +'<th style="padding:.45rem .55rem;text-align:left;font-size:.63rem;font-weight:800;color:var(--muted);">Cliente</th>'
+      +'<th style="padding:.45rem .55rem;text-align:left;font-size:.63rem;font-weight:800;color:var(--muted);">Juro</th>'
+      +'<th style="padding:.45rem .55rem;text-align:left;font-size:.63rem;font-weight:800;color:var(--muted);">Venc.</th>'
+      +'<th style="padding:.45rem .55rem;text-align:left;font-size:.63rem;font-weight:800;color:var(--muted);">Status</th>'
+      +'</tr></thead><tbody>';
+    todos.slice(0,8).forEach(function(entry) {
+      const {c,pv,d,taxa} = entry;
+      var rowStyle, badge;
+      if (d < 0) {
+        rowStyle = 'background:var(--red-dim);';
+        badge = '<span class="badge b-red" style="font-size:.6rem;">🔴 '+Math.abs(d)+'d atr.</span>';
+        if(taxa===20) badge += '<span class="badge b-red" style="font-size:.58rem;margin-left:.2rem;">20%</span>';
+      } else if (d===0) {
+        rowStyle = 'background:var(--gold-light);';
+        badge = '<span class="badge b-gold" style="font-size:.6rem;">⚠️ Hoje</span>';
+      } else {
+        rowStyle = 'background:var(--green-dim);';
+        badge = '<span class="badge b-green" style="font-size:.6rem;">🟢 '+d+'d</span>';
+      }
+      out += '<tr style="'+rowStyle+'cursor:pointer;border-bottom:1px solid var(--border);" onclick="abrirDetalhe(\''+c.id+'\')">'
+        +'<td style="padding:.5rem .55rem;font-weight:700;">'+c.nome+'</td>'
+        +'<td style="padding:.5rem .55rem;font-weight:700;">'+R(c.valor*taxa/100)+'</td>'
+        +'<td style="padding:.5rem .55rem;">'+fmtD(pv.data)+'</td>'
+        +'<td style="padding:.5rem .55rem;">'+badge+'</td>'
+        +'</tr>';
+    });
+    out += '</tbody></table></div>';
+  }
+  el.innerHTML = out;
+}
+
+function maskCPF(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,11);
+  if (v.length>9) v=v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/,'$1.$2.$3-$4');
+  else if (v.length>6) v=v.replace(/(\d{3})(\d{3})(\d{0,3})/,'$1.$2.$3');
+  else if (v.length>3) v=v.replace(/(\d{3})(\d{0,3})/,'$1.$2');
+  el.value=v;
+}
+function maskTel(el) {
+  let v=el.value.replace(/\D/g,'').slice(0,11);
+  if(v.length>10) v=v.replace(/(\d{2})(\d{5})(\d{4})/,'($1) $2-$3');
+  else if(v.length>6) v=v.replace(/(\d{2})(\d{4,5})(\d{0,4})/,'($1) $2-$3');
+  else if(v.length>2) v=v.replace(/(\d{2})(\d{0,5})/,'($1) $2');
+  el.value=v;
+}
+function maskCEP(el) {
+  let v=el.value.replace(/\D/g,'').slice(0,8);
+  if(v.length>5) v=v.replace(/(\d{5})(\d{0,3})/,'$1-$2');
+  el.value=v;
+}
+
+let contatosSalvos = JSON.parse(localStorage.getItem('gdf4_contatos') || '[]');
+function salvarContatos() { localStorage.setItem('gdf4_contatos', JSON.stringify(contatosSalvos)); }
+function renderContatos() {
+  const title = document.getElementById('contatos-count-title');
+  if (title) title.textContent = `Contatos Salvos (${contatosSalvos.length})`;
+  const el = document.getElementById('lista-contatos'); if (!el) return;
+  el.innerHTML = contatosSalvos.length
+    ? contatosSalvos.map((c, i) => `<div class="item-row">
+        <div class="avatar" style="background:var(--purple-light);">${c.nome[0].toUpperCase()}</div>
+        <div class="item-info"><div class="item-name">${c.nome}</div><div class="item-sub">${c.tel||'Sem telefone'}</div></div>
+        <div style="display:flex;gap:.4rem;">
+          <button onclick="usarContatoNovo(${i})" style="background:var(--accent-dim);color:var(--accent);border:1px solid var(--border);border-radius:8px;padding:.4rem .6rem;font-size:.72rem;font-weight:700;cursor:pointer;">📋</button>
+          <button onclick="excluirContato(${i})" style="background:var(--red-dim);color:var(--red);border:1px solid var(--red-light);border-radius:8px;padding:.4rem .6rem;font-size:.72rem;cursor:pointer;">🗑️</button>
+        </div>
+      </div>`).join('')
+    : '<div class="empty"><div class="empty-ico">📱</div><div class="empty-txt">Nenhum contato salvo</div></div>';
+}
+function filtrarContatos(busca) {
+  const el = document.getElementById('lista-contatos'); if (!el) return;
+  const lista = busca ? contatosSalvos.filter(c => c.nome.toLowerCase().includes(busca.toLowerCase())||(c.tel||'').includes(busca)) : contatosSalvos;
+  el.innerHTML = lista.map((c,i) => `<div class="item-row">
+    <div class="avatar" style="background:var(--purple-light);">${c.nome[0].toUpperCase()}</div>
+    <div class="item-info"><div class="item-name">${c.nome}</div><div class="item-sub">${c.tel||'Sem telefone'}</div></div>
+    <button onclick="usarContatoNovo(${contatosSalvos.indexOf(c)})" style="background:var(--accent-dim);color:var(--accent);border:1px solid var(--border);border-radius:8px;padding:.4rem .6rem;font-size:.72rem;font-weight:700;cursor:pointer;">📋</button>
+  </div>`).join('') || '<div class="empty"><div class="empty-ico">🔍</div><div class="empty-txt">Nenhum resultado</div></div>';
+}
+async function importarAgenda() {
+  if (!('contacts' in navigator && 'ContactsManager' in window)) {
+    toast('Use Chrome Android para importar agenda.', ''); mostrarImportManual(); return;
+  }
+  try {
+    const contacts = await navigator.contacts.select(['name','tel'],{multiple:true});
+    if (!contacts||!contacts.length){toast('Nenhum selecionado','');return;}
+    let novos=0;
+    contacts.forEach(c=>{const nome=(c.name||[''])[0]||'',tel=(c.tel||[''])[0]||'';if(!nome)return;if(!contatosSalvos.some(x=>x.nome===nome&&x.tel===tel)){contatosSalvos.push({nome,tel});novos++;}});
+    salvarContatos();renderContatos();toast(`✅ ${novos} contato(s)!`,'ok');
+  } catch(e){toast('Erro: '+e.message,'err');}
+}
+function mostrarImportManual(){
+  const el=document.getElementById('contatos-import-preview');if(!el)return;
+  el.style.display='block';
+  el.innerHTML=`<div class="card" style="background:var(--gold-light);border-color:var(--gold);"><div style="font-size:.78rem;font-weight:800;color:var(--gold);margin-bottom:.5rem;">ℹ️ Importação</div><div style="font-size:.73rem;line-height:1.6;margin-bottom:.7rem;">Funciona no Chrome Android. Em outros navegadores, adicione manualmente.</div><button class="btn btn-secondary btn-sm" onclick="document.getElementById('contatos-import-preview').style.display='none'">Fechar</button></div>`;
+}
+function salvarContatoManual(){
+  const el=document.getElementById('contatos-import-preview');if(!el)return;
+  el.style.display='block';
+  el.innerHTML=`<div class="card" style="border-color:var(--accent);"><div style="font-size:.85rem;font-weight:800;margin-bottom:.8rem;">➕ Novo Contato</div><div class="form-group"><label class="form-label">Nome *</label><input class="form-input" id="mc-nome" placeholder="Nome completo"></div><div class="form-group"><label class="form-label">Telefone</label><input class="form-input" id="mc-tel" type="tel" placeholder="(62) 99999-9999"></div><div class="btn-row"><button class="btn btn-secondary" onclick="document.getElementById('contatos-import-preview').style.display='none'">Cancelar</button><button class="btn btn-primary" onclick="confirmarContatoManual()">✅ Salvar</button></div></div>`;
+}
+function confirmarContatoManual(){
+  const nome=document.getElementById('mc-nome')?.value.trim();
+  const tel=document.getElementById('mc-tel')?.value.trim()||'';
+  if(!nome){toast('Informe o nome','err');return;}
+  contatosSalvos.push({nome,tel});salvarContatos();renderContatos();
+  const el=document.getElementById('contatos-import-preview');if(el)el.style.display='none';
+  toast('✅ Contato salvo!','ok');
+}
+function excluirContato(i){if(!confirm('Excluir contato?'))return;contatosSalvos.splice(i,1);salvarContatos();renderContatos();toast('Contato excluído');}
+function usarContatoNovo(i){
+  const c=contatosSalvos[i];if(!c)return;
+  go('novo');
+  setTimeout(()=>{const n=document.getElementById('f-nome');if(n)n.value=c.nome;const t=document.getElementById('f-tel');if(t)t.value=c.tel||'';toast('✅ Contato carregado!','ok');},200);
+}
+function abrirImportContatos(){go('contatos');}
+
+let autoCfg = JSON.parse(localStorage.getItem('gdf4_auth')||'{}');
+let pinBuffer = '';
+function renderAutenticacao(){
+  const ps=document.getElementById('pin-status');
+  if(ps){ps.textContent=autoCfg.pin?'✅ PIN ativado':'⚠️ PIN não configurado';ps.style.color=autoCfg.pin?'var(--green)':'var(--muted)';}
+  const al=document.getElementById('auth-autolock');if(al)al.value=autoCfg.autolock||'5';
+  checkBioStatus();
+}
+function alterarSenha(){
+  const atual=document.getElementById('auth-senha-atual')?.value||'';
+  const nova=document.getElementById('auth-senha-nova')?.value||'';
+  const conf=document.getElementById('auth-senha-conf')?.value||'';
+  const msg=document.getElementById('auth-senha-msg');
+  if(atual!==(autoCfg.senha||'123456')){if(msg){msg.textContent='❌ Senha atual incorreta';msg.style.color='var(--red)';}return;}
+  if(nova.length<4){if(msg){msg.textContent='❌ Mínimo 4 caracteres';msg.style.color='var(--red)';}return;}
+  if(nova!==conf){if(msg){msg.textContent='❌ Senhas não coincidem';msg.style.color='var(--red)';}return;}
+  autoCfg.senha=nova;localStorage.setItem('gdf4_auth',JSON.stringify(autoCfg));
+  if(msg){msg.textContent='✅ Senha alterada!';msg.style.color='var(--green)';}
+  ['auth-senha-atual','auth-senha-nova','auth-senha-conf'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  toast('✅ Senha alterada!','ok');
+}
+function salvarPIN(){
+  const pin=document.getElementById('auth-pin')?.value||'';
+  if(pin.length!==4||isNaN(Number(pin))){toast('PIN deve ter 4 dígitos','err');return;}
+  autoCfg.pin=pin;localStorage.setItem('gdf4_auth',JSON.stringify(autoCfg));
+  const ps=document.getElementById('pin-status');if(ps){ps.textContent='✅ PIN ativado';ps.style.color='var(--green)';}
+  const pi=document.getElementById('auth-pin');if(pi)pi.value='';
+  toast('✅ PIN ativado!','ok');
+}
+function removerPIN(){
+  if(!autoCfg.pin){toast('Nenhum PIN ativo','');return;}
+  if(!confirm('Remover PIN?'))return;
+  delete autoCfg.pin;localStorage.setItem('gdf4_auth',JSON.stringify(autoCfg));
+  const ps=document.getElementById('pin-status');if(ps){ps.textContent='⚠️ PIN não configurado';ps.style.color='var(--muted)';}
+  toast('PIN removido','');
+}
+async function checkBioStatus(){
+  const el=document.getElementById('bio-status');if(!el)return;
+  if(!window.PublicKeyCredential){el.textContent='⚠️ Biometria não suportada';return;}
+  const avail=await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(()=>false);
+  el.textContent=avail?'✅ Dispositivo compatível':'⚠️ Autenticador não encontrado';
+  el.style.color=avail?'var(--green)':'var(--muted)';
+}
+async function configurarBiometria(){
+  if(!window.PublicKeyCredential){toast('Não suportado','err');return;}
+  try{const avail=await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();if(!avail){toast('Sem biometria','err');return;}autoCfg.bio=true;localStorage.setItem('gdf4_auth',JSON.stringify(autoCfg));const el=document.getElementById('bio-status');if(el){el.textContent='✅ Biometria ativada';el.style.color='var(--green)';}toast('✅ Biometria configurada!','ok');}catch(e){toast('Erro: '+e.message,'err');}
+}
+function salvarAutolock(){
+  autoCfg.autolock=document.getElementById('auth-autolock')?.value||'5';
+  localStorage.setItem('gdf4_auth',JSON.stringify(autoCfg));
+  const msg=document.getElementById('autolock-msg');if(msg)msg.textContent=parseInt(autoCfg.autolock)?`✅ Bloqueia após ${autoCfg.autolock} min`:'';
+  toast('✅ Salvo!','ok');
+}
+function pinKey(d){if(pinBuffer.length>=4)return;pinBuffer+=d;updatePinDots();if(pinBuffer.length===4)setTimeout(verificarPIN,200);}
+function pinDel(){pinBuffer=pinBuffer.slice(0,-1);updatePinDots();}
+function updatePinDots(){[1,2,3,4].forEach(i=>{const el=document.getElementById('pd'+i);if(el)el.className='pin-dot'+(i<=pinBuffer.length?' filled':'');});}
+function verificarPIN(){
+  if(pinBuffer===(autoCfg.pin||'')){pinBuffer='';updatePinDots();hist=['home'];showScreen('home');renderHome();}
+  else{toast('PIN incorreto','err');pinBuffer='';updatePinDots();}
+}
+async function pinBio(){
+  if(!autoCfg.bio){toast('Biometria não configurada','err');return;}
+  try{const cred=await navigator.credentials.get({publicKey:{challenge:new Uint8Array(32),rpId:location.hostname||'localhost',userVerification:'required',timeout:30000}});if(cred){hist=['home'];showScreen('home');renderHome();toast('✅ Acesso biométrico!','ok');}}catch(e){toast('Biometria falhou','err');}
+}
+
+(function addCSS(){
+  const style = document.createElement('style');
+  style.textContent = `
+    .status-row-red td{background:var(--red-dim);}
+    .status-row-yellow td{background:var(--gold-light);}
+    .pin-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--border2);background:transparent;transition:all .15s;display:inline-block;}
+    .pin-dot.filled{background:var(--accent);border-color:var(--accent);}
+    .pin-key{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:1rem;font-size:1.4rem;font-weight:800;cursor:pointer;color:var(--text);transition:all .15s;}
+    .pin-key:active{background:var(--accent-dim);border-color:var(--accent);transform:scale(.93);}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+    .loan-card.selecionado{border:2px solid var(--red)!important;background:var(--red-dim);}
+    @keyframes blinkYellow{0%,100%{border-color:var(--gold);background:var(--gold-light);}50%{border-color:var(--gold);background:#fff8e1;}}
+    .blink-yellow{animation:blinkYellow 1.2s infinite;}
+    .b-green-dim{background:var(--green-dim);color:var(--green);border:1px solid var(--green-light);}
+    .b-gold{background:var(--gold-light);color:var(--gold);border:1px solid #fde68a;}
+    #h-filtro-resultados{display:none;}
+  `;
+  document.head.appendChild(style);
+})();
+
+
+const CIDADES_BR = {
+  AC:['Cruzeiro do Sul','Feijó','Mâncio Lima','Rio Branco','Sena Madureira','Tarauacá'],
+  AL:['Arapiraca','Maceió','Palmeira dos Índios','Penedo','Rio Largo','União dos Palmares'],
+  AM:['Itacoatiara','Manaus','Manacapuru','Maués','Parintins','Tefé'],
+  AP:['Laranjal do Jari','Macapá','Oiapoque','Santana'],
+  BA:['Barreiras','Camaçari','Feira de Santana','Ilhéus','Itabuna','Juazeiro','Salvador','Vitória da Conquista'],
+  CE:['Crato','Fortaleza','Juazeiro do Norte','Maracanaú','Sobral'],
+  DF:['Brasília','Ceilândia','Gama','Samambaia','Taguatinga'],
+  ES:['Cachoeiro de Itapemirim','Cariacica','Colatina','Serra','Vitória'],
+  GO:['Anápolis','Aparecida de Goiânia','Caldas Novas','Catalão','Goiânia','Itumbiara','Jataí','Luziânia','Rio Verde'],
+  MA:['Açailândia','Caxias','Codó','Imperatriz','São Luís','Timon'],
+  MG:['Belo Horizonte','Betim','Contagem','Juiz de Fora','Montes Claros','Ribeirão das Neves','Uberaba','Uberlândia'],
+  MS:['Campo Grande','Corumbá','Dourados','Ivinhema','Naviraí','Ponta Porã','Três Lagoas'],
+  MT:['Cuiabá','Lucas do Rio Verde','Rondonópolis','Sinop','Tangará da Serra','Várzea Grande'],
+  PA:['Ananindeua','Belém','Castanhal','Marabá','Parauapebas','Santarém'],
+  PB:['Bayeux','Campina Grande','João Pessoa','Patos','Santa Rita'],
+  PE:['Caruaru','Jaboatão dos Guararapes','Olinda','Petrolina','Recife','Vitória de Santo Antão'],
+  PI:['Parnaíba','Picos','Teresina'],
+  PR:['Cascavel','Colombo','Curitiba','Foz do Iguaçu','Londrina','Maringá','Ponta Grossa','São José dos Pinhais'],
+  RJ:['Belford Roxo','Campos dos Goytacazes','Duque de Caxias','Niterói','Nova Iguaçu','Petrópolis','Rio de Janeiro','São Gonçalo'],
+  RN:['Mossoró','Natal','Parnamirim'],
+  RO:['Cacoal','Ji-Paraná','Porto Velho','Vilhena'],
+  RR:['Boa Vista','Rorainópolis'],
+  RS:['Caxias do Sul','Canoas','Gravataí','Pelotas','Porto Alegre','Santa Maria','Viamão'],
+  SC:['Blumenau','Chapecó','Florianópolis','Joinville','Palhoça','São José'],
+  SE:['Aracaju','Lagarto','Nossa Senhora do Socorro'],
+  SP:['Bauru','Campinas','Guarulhos','Osasco','Ribeirão Preto','Santo André','São Bernardo do Campo','São Paulo','Sorocaba'],
+  TO:['Araguaína','Gurupi','Palmas']
+};
+
+function atualizarCidades() {
+  const uf = document.getElementById('f-estado')?.value || '';
+  const dl = document.getElementById('f-cidade-list');
+  if (!dl) return;
+  const cidades = uf && CIDADES_BR[uf] ? CIDADES_BR[uf] : [];
+  dl.innerHTML = cidades.map(c => '<option value="'+c+'">').join('');
+}
+
+function abrirBackup() {
+  hist.push('backup');
+  showScreen('backup');
+  initBkpScreen();
+}
+
+function initBkpScreen() {
+  var cfg = JSON.parse(localStorage.getItem('gdf3_bkp') || '{}');
+  var e1 = document.getElementById('bkp-email');
+  var e2 = document.getElementById('bkp-email2');
+  var ww = document.getElementById('bkp-wpp');
+  if (e1) e1.value = cfg.email || '';
+  if (e2) e2.value = cfg.email || '';
+  if (ww) ww.value = cfg.wpp || '';
+  var fb = JSON.parse(localStorage.getItem('gdf3_fb') || '{}');
+  var fk = document.getElementById('bfb-key');
+  var fp = document.getElementById('bfb-proj2');
+  if (fk) fk.value = fb.apikey || '';
+  if (fp) fp.value = fb.proj || '';
+  var ultimo = localStorage.getItem('gdf3_ultimo_bkp');
+  var el = document.getElementById('bkp-ultimo');
+  if (el) el.textContent = ultimo ? 'Último backup: ' + ultimo : 'Nenhum backup realizado ainda';
+  var cc = document.getElementById('bkp-count');
+  if (cc) cc.textContent = contratos.length + ' contratos · ' + indicacoes.length + ' indicações salvas';
+}
+
+function salvarEmailBkp() {
+  var e1 = document.getElementById('bkp-email').value.trim();
+  var e2 = document.getElementById('bkp-email2').value.trim();
+  if (!e1) { toast('Informe o e-mail', 'err'); return; }
+  if (e1 !== e2) { toast('E-mails não conferem', 'err'); return; }
+  if (e1.indexOf('@') < 0) { toast('E-mail inválido', 'err'); return; }
+  var cfg = JSON.parse(localStorage.getItem('gdf3_bkp') || '{}');
+  cfg.email = e1;
+  localStorage.setItem('gdf3_bkp', JSON.stringify(cfg));
+  var msg = document.getElementById('msg-email-ok');
+  if (msg) { msg.style.display = 'block'; setTimeout(function() { msg.style.display = 'none'; }, 3000); }
+  toast('E-mail salvo: ' + e1, 'ok');
+}
+
+function salvarWppBkp() {
+  var w = document.getElementById('bkp-wpp').value.trim();
+  if (!w) { toast('Informe o número', 'err'); return; }
+  var cfg = JSON.parse(localStorage.getItem('gdf3_bkp') || '{}');
+  cfg.wpp = w;
+  localStorage.setItem('gdf3_bkp', JSON.stringify(cfg));
+  toast('WhatsApp salvo!', 'ok');
+}
+
+function salvarFBBkp() {
+  var fb = {
+    apikey: document.getElementById('bfb-key').value.trim(),
+    proj: document.getElementById('bfb-proj2').value.trim()
+  };
+  localStorage.setItem('gdf3_fb', JSON.stringify(fb));
+  var el = document.getElementById('fb-bkp-ok');
+  if (el) { el.textContent = 'Firebase salvo!'; el.style.color = 'var(--green)'; }
+  toast('Firebase configurado!', 'ok');
+}
+
+function gerarResumo() {
+  var total = contratos.reduce(function(s, c) { return s + (c.totalJuros || 0); }, 0);
+  var rec = contratos.reduce(function(s, c) { return s + totalRec(c); }, 0);
+  var ativos = contratos.filter(function(c) { return !isQuit(c); });
+  var atrasados = contratos.filter(function(c) { return isAtras(c); });
+  var hoje = [];
+  contratos.filter(function(c) { return !isQuit(c); }).forEach(function(c) {
+    (c.pags || []).forEach(function(p) {
+      if ((p.status === 'pendente' || p.status === 'nao_pago') && dias(p.data) === 0) hoje.push({c: c, p: p});
+    });
+  });
+  var prox7 = [];
+  contratos.filter(function(c) { return !isQuit(c); }).forEach(function(c) {
+    (c.pags || []).forEach(function(p) {
+      var d = dias(p.data);
+      if ((p.status === 'pendente' || p.status === 'nao_pago') && d > 0 && d <= 7) prox7.push({c: c, p: p, d: d});
+    });
+  });
+  var data = new Date().toLocaleDateString('pt-BR', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
+  var hora = new Date().toLocaleTimeString('pt-BR');
+  var sep = '================================';
+  var txt = 'GD FINANCAS - FECHAMENTO DE CAIXA\n';
+  txt += data + ' - ' + hora + '\n';
+  txt += sep + '\n\n';
+  txt += 'RESUMO FINANCEIRO\n';
+  txt += 'Total emprestado: ' + R(total) + '\n';
+  txt += 'Total recebido: ' + R(rec) + '\n';
+  txt += 'Saldo em aberto: ' + R(total - rec) + '\n';
+  txt += 'Contratos ativos: ' + ativos.length + '\n';
+  txt += 'Em atraso: ' + atrasados.length + ' cliente(s)\n\n';
+  if (hoje.length > 0) {
+    txt += 'VENCENDO HOJE (' + hoje.length + ')\n';
+    hoje.forEach(function(item) { txt += '- ' + item.c.nome + ': ' + R(item.p.valor) + '\n'; });
+    txt += '\n';
+  }
+  if (prox7.length > 0) {
+    txt += 'PROXIMOS 7 DIAS (' + prox7.length + ')\n';
+    prox7.sort(function(a,b){return a.d-b.d;}).forEach(function(item) {
+      txt += '- ' + item.c.nome + ': ' + R(item.p.valor) + ' em ' + item.d + 'd (' + item.p.data + ')\n';
+    });
+    txt += '\n';
+  }
+  if (atrasados.length > 0) {
+    txt += 'INADIMPLENTES\n';
+    atrasados.forEach(function(c) {
+      var pv = proxPend(c);
+      if (pv) txt += '- ' + c.nome + ': ' + R(pv.valor) + ' (' + Math.abs(dias(pv.data)) + 'd atrasado)\n';
+    });
+    txt += '\n';
+  }
+  txt += sep + '\n';
+  txt += 'GD Financas v4.0 - SinvaApp';
+  return txt;
+}
+
+function enviarEmailBkp() {
+  var cfg = JSON.parse(localStorage.getItem('gdf3_bkp') || '{}');
+  if (!cfg.email) { toast('Configure seu e-mail primeiro!', 'err'); return; }
+  var txt = gerarResumo();
+  var assunto = 'GD Financas - Fechamento ' + new Date().toLocaleDateString('pt-BR');
+  window.location.href = 'mailto:' + cfg.email + '?subject=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(txt);
+  localStorage.setItem('gdf3_ultimo_bkp', new Date().toLocaleString('pt-BR'));
+  toast('Abrindo e-mail...', 'ok');
+}
+
+function enviarWppBkp() {
+  var cfg = JSON.parse(localStorage.getItem('gdf3_bkp') || '{}');
+  if (!cfg.wpp) { toast('Configure seu WhatsApp primeiro!', 'err'); return; }
+  var txt = gerarResumo();
+  var num = cfg.wpp.replace(/\D/g, '');
+  window.open('https://wa.me/55' + num + '?text=' + encodeURIComponent(txt), '_blank');
+  localStorage.setItem('gdf3_ultimo_bkp', new Date().toLocaleString('pt-BR'));
+  toast('Abrindo WhatsApp...', 'ok');
+}
+
+function baixarJSON() {
+  var dados = {
+    versao: '4.0',
+    app: 'GD Financas - SinvaApp',
+    exportado: new Date().toISOString(),
+    contratos: contratos,
+    indicacoes: indicacoes
+  };
+  var blob = new Blob([JSON.stringify(dados, null, 2)], {type: 'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'gd-financas-backup-' + new Date().toISOString().split('T')[0] + '.json';
+  a.click();
+  localStorage.setItem('gdf3_ultimo_bkp', new Date().toLocaleString('pt-BR'));
+  toast('Backup JSON baixado!', 'ok');
+  initBkpScreen();
+}
+
+function baixarCSVBkp() {
+  var rows = [['Nome','Capital','Juros%','Parcelas','Total','Recebido','Em aberto','Status','Telefone','Criado']];
+  contratos.forEach(function(c) {
+    rows.push([c.nome, c.valor, c.juros, c.parcelas, c.totalJuros,
+      totalRec(c).toFixed(2), (c.totalJuros - totalRec(c)).toFixed(2),
+      isQuit(c) ? 'Quitado' : isAtras(c) ? 'Em atraso' : 'Ativo',
+      c.tel || '', c.criado]);
+  });
+  var csv = rows.map(function(r) { return r.join(','); }).join('\n');
+  var a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + csv);
+  a.download = 'gd-financas-' + new Date().toISOString().split('T')[0] + '.csv';
+  a.click();
+  toast('CSV exportado!', 'ok');
+}
+
+function lerRestore(input) {
+  var file = input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      restoreDataBkp = JSON.parse(e.target.result);
+      if (!restoreDataBkp.contratos) throw new Error('invalido');
+      document.getElementById('restore-fname').textContent = file.name + ' - ' + restoreDataBkp.contratos.length + ' contratos';
+      document.getElementById('btn-restaurar').style.display = 'block';
+      toast('Arquivo valido! Toque em Restaurar.', 'ok');
+    } catch(err) {
+      toast('Arquivo invalido!', 'err');
+      restoreDataBkp = null;
+    }
+  };
+  reader.readAsText(file);
+}
+
+function restaurar() {
+  if (!restoreDataBkp) { toast('Selecione um arquivo primeiro', 'err'); return; }
+  if (!confirm('ATENCAO: Isso vai substituir TODOS os dados atuais pelo backup. Tem certeza?')) return;
+  contratos = restoreDataBkp.contratos || [];
+  indicacoes = restoreDataBkp.indicacoes || [];
+  save();
+  toast('Dados restaurados! ' + contratos.length + ' contratos.', 'ok');
+  document.getElementById('btn-restaurar').style.display = 'none';
+  restoreDataBkp = null;
+  initBkpScreen();
+}
+
+// ALERTA AUTOMATICO ao abrir o app apos 23h
+function verificarBackupDiario() {
+  var cfg = JSON.parse(localStorage.getItem('gdf3_bkp') || '{}');
+  if (!cfg.email && !cfg.wpp) return;
+  var hoje = new Date().toDateString();
+  var ultimoEnvio = localStorage.getItem('gdf3_bkp_dia');
+  if (ultimoEnvio === hoje) return;
+  var hora = new Date().getHours();
+  if (hora >= 23 || hora === 0) {
+    localStorage.setItem('gdf3_bkp_dia', hoje);
+    setTimeout(function() { mostrarAlertaDiario(cfg); }, 2500);
+  }
+}
+
+function mostrarAlertaDiario(cfg) {
+  var div = document.createElement('div');
+  div.style.cssText = 'position:fixed;top:1rem;left:50%;transform:translateX(-50%);background:#fff;border:2px solid #2563eb;border-radius:14px;padding:1rem 1.1rem;z-index:9999;box-shadow:0 8px 32px rgba(37,99,235,.25);width:90%;max-width:340px;';
+  div.innerHTML = '<div style="font-size:.82rem;font-weight:800;color:#2563eb;margin-bottom:.35rem;">🌙 Fechamento de Caixa</div>'
+    + '<div style="font-size:.74rem;color:#334155;margin-bottom:.7rem;line-height:1.5;">Hora de enviar o resumo do dia!</div>'
+    + '<div style="display:flex;gap:.5rem;">'
+    + (cfg.email ? '<button onclick="enviarEmailBkp();this.parentElement.parentElement.remove();" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:8px;padding:.5rem;font-size:.73rem;font-weight:700;cursor:pointer;">📧 E-mail</button>' : '')
+    + (cfg.wpp ? '<button onclick="enviarWppBkp();this.parentElement.parentElement.remove();" style="flex:1;background:#22c55e;color:#fff;border:none;border-radius:8px;padding:.5rem;font-size:.73rem;font-weight:700;cursor:pointer;">📱 WhatsApp</button>' : '')
+    + '<button onclick="this.parentElement.parentElement.remove();" style="background:#f1f5ff;border:1px solid #d1daf5;color:#64748b;border-radius:8px;padding:.5rem .65rem;font-size:.73rem;cursor:pointer;">✕</button>'
+    + '</div>';
+  document.body.appendChild(div);
+}
+
+
+
+tipoContrato = 'parcelado';
+
+
+// -- SALDOS ---------------------------------------------------
+function renderSaldos(){
+  atualizarSaldosHome();
+  var el = document.getElementById('sl-giro');
+  if(el) el.textContent = R(saldos.giro);
+  el = document.getElementById('sl-reserva');
+  if(el) el.textContent = R(saldos.reserva);
+  el = document.getElementById('sl-total');
+  if(el) el.textContent = R(saldos.giro + saldos.reserva);
+  renderGraficoSaldos('sl-grafico');
+  renderHistoricoSaldos();
+}
+function atualizarSaldosHome(){
+  var elG = document.getElementById('h-saldo-giro');
+  var elR = document.getElementById('h-saldo-reserva');
+  if(elG) elG.textContent = R(saldos.giro);
+  if(elR) elR.textContent = R(saldos.reserva);
+  renderGraficoSaldos('h-grafico-saldos');
+}
+function renderGraficoSaldos(elId){
+  var el = document.getElementById(elId);
+  if(!el) return;
+  var total = saldos.giro + saldos.reserva;
+  if(total <= 0){ el.innerHTML=''; return; }
+  var pctG = Math.round((saldos.giro/total)*100);
+  var pctR = 100-pctG;
+  el.innerHTML = '<div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:.8rem;">'
+    +'<div style="font-size:.68rem;font-weight:800;color:var(--muted);margin-bottom:.5rem;text-transform:uppercase;">Distribuicao dos Saldos</div>'
+    +'<div style="display:flex;height:18px;border-radius:99px;overflow:hidden;margin-bottom:.5rem;">'
+    +'<div style="width:'+pctG+'%;background:var(--accent);"></div>'
+    +'<div style="width:'+pctR+'%;background:var(--green);"></div>'
+    +'</div>'
+    +'<div style="display:flex;justify-content:space-between;font-size:.72rem;">'
+    +'<span style="color:var(--accent);font-weight:700;">Giro '+pctG+'%  '+R(saldos.giro)+'</span>'
+    +'<span style="color:var(--green);font-weight:700;">Reserva '+pctR+'%  '+R(saldos.reserva)+'</span>'
+    +'</div></div>';
+}
+function renderHistoricoSaldos(){
+  var el = document.getElementById('sl-historico'); if(!el) return;
+  var movs = saldos.movimentos||[];
+  if(!movs.length){ el.innerHTML='<div class="empty"><div class="empty-ico">📋</div><div class="empty-txt">Nenhum movimento</div></div>'; return; }
+  var labels={'entrada-giro':'Entrada Giro','entrada-reserva':'Entrada Reserva','giro-reserva':'Giro p/ Reserva','reserva-giro':'Reserva p/ Giro','saida-giro':'Saida Giro','saida-reserva':'Saida Reserva','pagamento-giro':'Pagamento Giro','pagamento-reserva':'Pagamento Reserva'};
+  var cores={'entrada-giro':'var(--accent)','entrada-reserva':'var(--green)','giro-reserva':'var(--purple)','reserva-giro':'var(--purple)','saida-giro':'var(--red)','saida-reserva':'var(--red)','pagamento-giro':'var(--accent)','pagamento-reserva':'var(--green)'};
+  el.innerHTML=movs.slice(0,20).map(function(m){
+    var cor=cores[m.tipo]||'var(--muted)';
+    var lbl=labels[m.tipo]||m.tipo;
+    return '<div class="item-row" style="margin-bottom:.4rem;">'
+      +'<div class="item-info"><div class="item-name" style="font-size:.8rem;color:'+cor+';">'+lbl+'</div>'
+      +'<div class="item-sub">'+m.desc+' - '+fmtD(m.data)+'</div></div>'
+      +'<div class="item-right"><div style="font-weight:800;color:'+cor+';">'+R(m.valor)+'</div></div>'
+      +'</div>';
+  }).join('');
+}
+function abrirMovimento(){
+  document.getElementById('mv-valor').value='';
+  document.getElementById('mv-desc').value='';
+  document.getElementById('modal-saldo').classList.add('open');
+}
+function confirmarMovimento(){
+  var tipo=document.getElementById('mv-tipo').value;
+  var valor=parseFloat(document.getElementById('mv-valor').value)||0;
+  var desc=document.getElementById('mv-desc').value.trim()||tipo;
+  if(!valor){toast('Informe o valor','err');return;}
+  if(tipo==='entrada-giro') saldos.giro=parseFloat((saldos.giro+valor).toFixed(2));
+  else if(tipo==='entrada-reserva') saldos.reserva=parseFloat((saldos.reserva+valor).toFixed(2));
+  else if(tipo==='giro-reserva'){
+    if(saldos.giro<valor){toast('Saldo insuficiente','err');return;}
+    saldos.giro=parseFloat((saldos.giro-valor).toFixed(2));
+    saldos.reserva=parseFloat((saldos.reserva+valor).toFixed(2));
+  } else if(tipo==='reserva-giro'){
+    if(saldos.reserva<valor){toast('Saldo insuficiente','err');return;}
+    saldos.reserva=parseFloat((saldos.reserva-valor).toFixed(2));
+    saldos.giro=parseFloat((saldos.giro+valor).toFixed(2));
+  } else if(tipo==='saida-giro') saldos.giro=parseFloat((saldos.giro-valor).toFixed(2));
+  else if(tipo==='saida-reserva') saldos.reserva=parseFloat((saldos.reserva-valor).toFixed(2));
+  saldos.movimentos.unshift({data:new Date().toISOString().split('T')[0],tipo:tipo,valor:valor,desc:desc});
+  save();fecharModal('modal-saldo');renderSaldos();toast('Movimento registrado!','ok');
+}
+var _valorPagDestinar=0;
+var _nomeClienteDestinar='';
+function pedirDestinoPagemento(valor,nomeCliente){
+  _valorPagDestinar=valor;
+  _nomeClienteDestinar=nomeCliente;
+  var el=document.getElementById('destinar-info');
+  if(el) el.textContent='Pagamento de R$ '+valor.toFixed(2).replace('.',',')+' de '+nomeCliente+'. Para onde vai este valor?';
+  document.getElementById('modal-destinar').classList.add('open');
+}
+function confirmarDestinar(destino){
+  var valor=_valorPagDestinar;
+  if(valor>0){
+    saldos[destino]=parseFloat((saldos[destino]+valor).toFixed(2));
+    saldos.movimentos.unshift({data:new Date().toISOString().split('T')[0],tipo:'pagamento-'+destino,valor:valor,desc:'Pgto de '+_nomeClienteDestinar});
+    save();
+    toast('R$ '+valor.toFixed(2).replace('.',',')+' adicionado ao '+(destino==='giro'?'Giro':'Reserva'),'ok');
+  }
+  fecharModal('modal-destinar');
+  atualizarSaldosHome();
+}
+
+
+// PRE-LOAD de dados reais (executa só se não houver contratos salvos)
+(function(){
+  var existing = localStorage.getItem('gdf3_contratos');
+  var parsed = existing ? JSON.parse(existing) : [];
+  if(!parsed || parsed.length === 0){
+    var seed = [{"id":"1700000000000","tipo":"compromisso","nome":"Marcos Saveiro Pt","tel":"","cpf":"","rg":"","end":"","cidade":"","cep":"","obs":"","indicadorId":"","nivelIndicacao":"","valor":1000,"juros":15,"meses":7,"data1":"2027-02-10","totalJuros":2050.0,"valorParcela":150.0,"parcelas":8,"capitalAtual":1000,"criado":"2027-01-15","pags":[{"data":"2027-02-10","valor":150.0,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-03-10","valor":150.0,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-04-10","valor":150.0,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-05-10","valor":150.0,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-06-10","valor":150.0,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-07-10","valor":150.0,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-08-10","valor":150.0,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-08-10","valor":1000,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"capital"}]},{"id":"1700000001000","tipo":"compromisso","nome":"Luana Nantes","tel":"","cpf":"","rg":"","end":"","cidade":"","cep":"","obs":"","indicadorId":"","nivelIndicacao":"","valor":500,"juros":15,"meses":1,"data1":"2027-02-15","totalJuros":575.0,"valorParcela":75.0,"parcelas":2,"capitalAtual":500,"criado":"2027-01-15","pags":[{"data":"2027-02-15","valor":75.0,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-02-15","valor":500,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"capital"}]},{"id":"1700000002000","tipo":"parcelado","nome":"Rodrigo/carneiro Flo","tel":"","cpf":"","rg":"","end":"","cidade":"","cep":"","obs":"","indicadorId":"","nivelIndicacao":"","valor":1000,"juros":0,"parcelas":7,"data1":"2027-02-20","totalJuros":1000.0,"valorParcela":142.86,"capitalAtual":1000,"criado":"2027-01-15","pags":[{"data":"2027-02-20","valor":142.86,"forma":"","status":"pendente","obs":"","comp":""},{"data":"2027-03-20","valor":142.86,"forma":"","status":"pendente","obs":"","comp":""},{"data":"2027-04-20","valor":142.86,"forma":"","status":"pendente","obs":"","comp":""},{"data":"2027-05-20","valor":142.86,"forma":"","status":"pendente","obs":"","comp":""},{"data":"2027-06-20","valor":142.86,"forma":"","status":"pendente","obs":"","comp":""},{"data":"2027-07-20","valor":142.86,"forma":"","status":"pendente","obs":"","comp":""},{"data":"2027-08-20","valor":142.86,"forma":"","status":"pendente","obs":"","comp":""}]},{"id":"1700000003000","tipo":"compromisso","nome":"Du/pontal","tel":"","cpf":"","rg":"","end":"","cidade":"","cep":"","obs":"","indicadorId":"","nivelIndicacao":"","valor":300,"juros":15,"meses":3,"data1":"2027-02-20","totalJuros":435.0,"valorParcela":45.0,"parcelas":4,"capitalAtual":300,"criado":"2027-01-15","pags":[{"data":"2027-02-20","valor":45.0,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-03-20","valor":45.0,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-06-20","valor":45.0,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-06-20","valor":300,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"capital"}]},{"id":"1700000004000","tipo":"compromisso","nome":"Renatinho/geosafra","tel":"","cpf":"","rg":"","end":"","cidade":"","cep":"","obs":"","indicadorId":"","nivelIndicacao":"","valor":500,"juros":15,"meses":2,"data1":"2027-03-05","totalJuros":650.0,"valorParcela":75.0,"parcelas":3,"capitalAtual":500,"criado":"2027-01-15","pags":[{"data":"2027-03-05","valor":75.0,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-04-05","valor":75.0,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-04-05","valor":500,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"capital"}]},{"id":"1700000005000","tipo":"parcelado","nome":"Fabio/vilci","tel":"","cpf":"","rg":"","end":"","cidade":"","cep":"","obs":"","indicadorId":"","nivelIndicacao":"","valor":800,"juros":0,"parcelas":1,"data1":"2027-03-05","totalJuros":800.0,"valorParcela":800.0,"capitalAtual":800,"criado":"2027-01-15","pags":[{"data":"2027-03-05","valor":800.0,"forma":"","status":"pendente","obs":"","comp":""}]},{"id":"1700000006000","tipo":"compromisso","nome":"Renata Campana Novo","tel":"","cpf":"","rg":"","end":"","cidade":"","cep":"","obs":"","indicadorId":"","nivelIndicacao":"","valor":307,"juros":15,"meses":2,"data1":"2027-03-06","totalJuros":399.1,"valorParcela":46.05,"parcelas":3,"capitalAtual":307,"criado":"2027-01-15","pags":[{"data":"2027-03-06","valor":46.05,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-04-06","valor":46.05,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-04-06","valor":307,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"capital"}]},{"id":"1700000007000","tipo":"compromisso","nome":"Karol/Vitória","tel":"","cpf":"","rg":"","end":"","cidade":"","cep":"","obs":"","indicadorId":"","nivelIndicacao":"","valor":500,"juros":15,"meses":4,"data1":"2027-03-08","totalJuros":800.0,"valorParcela":75.0,"parcelas":5,"capitalAtual":500,"criado":"2027-01-15","pags":[{"data":"2027-03-08","valor":75.0,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-04-08","valor":75.0,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-05-08","valor":75.0,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-06-08","valor":75.0,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"juro"},{"data":"2027-06-08","valor":500,"forma":"","status":"pendente","obs":"","comp":"","tipoComp":"capital"}]}];
+    localStorage.setItem('gdf3_contratos', JSON.stringify(seed));
+    console.log('Dados iniciais carregados:', seed.length, 'contratos');
+  }
+})();
+
+window.addEventListener('load', function() {
+  setTimeout(verificarBackupDiario, 3000);
+  const cfg = JSON.parse(localStorage.getItem('gdf4_auth')||'{}');
+  if (cfg.pin) { pinBuffer=''; updatePinDots(); showScreen('login-pin'); }
+});
+</script>
+
+
+<!-- TELA SALDOS -->
+<div class="screen" id="s-saldos">
+<div class="topbar">
+  <div class="topbar-left"><button class="topbar-back" onclick="back()">←</button>
+  <div><div class="topbar-title">💰 Meus Saldos</div><div class="topbar-sub">Giro e Reserva</div></div></div>
+  <button class="topbar-btn" onclick="abrirMovimento()" style="background:var(--accent);">+ Movimentar</button>
+</div>
+<div class="page">
+  <!-- Cards saldo -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1rem;">
+    <div style="background:var(--accent-dim);border:2px solid var(--accent);border-radius:var(--radius);padding:1rem;text-align:center;">
+      <div style="font-size:.65rem;font-weight:800;color:var(--accent);text-transform:uppercase;margin-bottom:.3rem;">💼 Saldo de Giro</div>
+      <div style="font-size:1.4rem;font-weight:900;color:var(--accent);" id="sl-giro">R$ 0,00</div>
+      <div style="font-size:.65rem;color:var(--muted);margin-top:.2rem;">Dinheiro emprestado</div>
+    </div>
+    <div style="background:var(--green-dim);border:2px solid var(--green);border-radius:var(--radius);padding:1rem;text-align:center;">
+      <div style="font-size:.65rem;font-weight:800;color:var(--green);text-transform:uppercase;margin-bottom:.3rem;">🏦 Saldo de Reserva</div>
+      <div style="font-size:1.4rem;font-weight:900;color:var(--green);" id="sl-reserva">R$ 0,00</div>
+      <div style="font-size:.65rem;color:var(--muted);margin-top:.2rem;">Guardado em reserva</div>
+    </div>
+  </div>
+  <!-- Total -->
+  <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:.8rem;text-align:center;margin-bottom:.8rem;">
+    <div style="font-size:.65rem;font-weight:800;color:var(--muted);text-transform:uppercase;">Total disponível</div>
+    <div style="font-size:1.6rem;font-weight:900;color:var(--text);" id="sl-total">R$ 0,00</div>
+  </div>
+  <!-- Gráfico -->
+  <div id="sl-grafico" style="margin-bottom:.8rem;"></div>
+  <!-- Histórico -->
+  <div class="sec-hdr"><div class="sec-title">📋 Histórico de Movimentos</div></div>
+  <div id="sl-historico"></div>
+</div>
+</div>
+
+<!-- MODAL MOVIMENTAR SALDO -->
+<div class="modal-over" id="modal-saldo">
+<div class="modal-sheet">
+  <div class="modal-handle"></div>
+  <div style="font-size:.95rem;font-weight:800;margin-bottom:1rem;">💸 Movimentar Saldo</div>
+  <div class="form-group"><label class="form-label">Tipo</label>
+    <select class="form-input" id="mv-tipo">
+      <option value="entrada-giro">➕ Entrada no Giro</option>
+      <option value="entrada-reserva">➕ Entrada na Reserva</option>
+      <option value="giro-reserva">🔄 Transferir Giro → Reserva</option>
+      <option value="reserva-giro">🔄 Transferir Reserva → Giro</option>
+      <option value="saida-giro">➖ Saída do Giro</option>
+      <option value="saida-reserva">➖ Saída da Reserva</option>
+    </select>
+  </div>
+  <div class="form-group"><label class="form-label">Valor (R$) *</label>
+    <input class="form-input" id="mv-valor" type="number" step="0.01" placeholder="0,00">
+  </div>
+  <div class="form-group"><label class="form-label">Descrição</label>
+    <input class="form-input" id="mv-desc" placeholder="Ex: pagamento do João, reserva mensal...">
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="fecharModal('modal-saldo')">Cancelar</button>
+    <button class="btn btn-primary" onclick="confirmarMovimento()">✅ Confirmar</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL DESTINAR PAGAMENTO -->
+<div class="modal-over" id="modal-destinar">
+<div class="modal-sheet">
+  <div class="modal-handle"></div>
+  <div style="font-size:.95rem;font-weight:800;margin-bottom:.4rem;">💰 Destinar Pagamento</div>
+  <div style="font-size:.78rem;color:var(--muted);margin-bottom:1rem;" id="destinar-info"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1rem;">
+    <div onclick="confirmarDestinar('giro')" style="background:var(--accent-dim);border:2px solid var(--accent);border-radius:var(--radius-sm);padding:1rem;text-align:center;cursor:pointer;">
+      <div style="font-size:1.4rem;">💼</div>
+      <div style="font-size:.82rem;font-weight:800;color:var(--accent);">Saldo de Giro</div>
+      <div style="font-size:.65rem;color:var(--muted);margin-top:.2rem;">Reinvestir</div>
+    </div>
+    <div onclick="confirmarDestinar('reserva')" style="background:var(--green-dim);border:2px solid var(--green);border-radius:var(--radius-sm);padding:1rem;text-align:center;cursor:pointer;">
+      <div style="font-size:1.4rem;">🏦</div>
+      <div style="font-size:.82rem;font-weight:800;color:var(--green);">Saldo de Reserva</div>
+      <div style="font-size:.65rem;color:var(--muted);margin-top:.2rem;">Guardar</div>
+    </div>
+  </div>
+  <button class="btn btn-secondary" onclick="fecharModal('modal-destinar')">Agora não</button>
+</div>
+</div>
+
+<!-- MODAL SALDO REMANESCENTE (ao excluir) -->
+<div class="modal-over" id="modal-remanescente">
+<div class="modal-sheet">
+  <div class="modal-handle"></div>
+  <div style="font-size:.95rem;font-weight:800;margin-bottom:.4rem;">🗑️ Excluir Contrato</div>
+  <div id="remanescente-info" style="font-size:.78rem;color:var(--text2);margin-bottom:1rem;line-height:1.6;"></div>
+  <div id="remanescente-saldo-wrap" style="display:none;">
+    <div style="font-size:.78rem;font-weight:800;color:var(--muted);margin-bottom:.6rem;">Para onde foi este dinheiro?</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.8rem;">
+      <div onclick="excluirComDestino('giro')" style="background:var(--accent-dim);border:2px solid var(--accent);border-radius:var(--radius-sm);padding:.8rem;text-align:center;cursor:pointer;">
+        <div style="font-size:1.2rem;">💼</div>
+        <div style="font-size:.78rem;font-weight:800;color:var(--accent);">Giro</div>
+      </div>
+      <div onclick="excluirComDestino('reserva')" style="background:var(--green-dim);border:2px solid var(--green);border-radius:var(--radius-sm);padding:.8rem;text-align:center;cursor:pointer;">
+        <div style="font-size:1.2rem;">🏦</div>
+        <div style="font-size:.78rem;font-weight:800;color:var(--green);">Reserva</div>
+      </div>
+    </div>
+    <div style="font-size:.68rem;color:var(--muted);text-align:center;margin-bottom:.7rem;">ou</div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="fecharModal('modal-remanescente')">Cancelar</button>
+    <button class="btn" id="btn-excluir-mesmo" style="background:var(--red);color:#fff;" onclick="excluirComDestino(null)">Excluir sem registrar</button>
+  </div>
+</div>
+</div>
+</body>
